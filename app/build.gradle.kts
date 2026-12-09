@@ -210,7 +210,8 @@ extensions.configure<ApplicationExtension> {
 
     signingConfigs {
         create("persistentDebug") {
-            storeFile = file("persistent-debug.keystore")
+            // stable key in the repo: CI builds stay update-compatible with each other
+            storeFile = file("../keystore/ci-debug.keystore")
             storePassword = "android"
             keyAlias = "androiddebugkey"
             keyPassword = "android"
@@ -253,7 +254,7 @@ extensions.configure<ApplicationExtension> {
         debug {
             applicationIdSuffix = ".debug"
             isDebuggable = true
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("persistentDebug")
         }
 
         // release identical performance with the profiler still attachable, not debuggable is what makes release fast but it locks out studio's profiler and perfetto's app level tracks, so profileable re-opens exactly those and frame timings measured here are the ones users really get, and it installs alongside debug and release under its own application id
