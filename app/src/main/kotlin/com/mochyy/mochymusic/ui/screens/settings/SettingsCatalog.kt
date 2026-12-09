@@ -11,7 +11,6 @@ import com.mochyy.mochymusic.ui.screens.devices.DeviceIntegrationRoute
 import com.mochyy.mochymusic.ui.screens.gesture.FontHighlightKey
 import com.mochyy.mochymusic.ui.screens.settings.importsync.YouTubeSyncRoute
 import com.mochyy.mochymusic.ui.screens.settings.integrations.IntegrationsRoute
-import com.mochyy.mochymusic.ui.screens.settings.integrations.discord.DiscordRoute
 import com.mochyy.mochymusic.ui.screens.settings.integrations.scrobbleServiceRoute
 import com.mochyy.mochymusic.ui.screens.settings.modules.ModuleBrowserRoute
 
@@ -242,7 +241,6 @@ internal val SettingsIndex = listOf(
     SettingsEntry("Apple Music", "Module Manager", "integration/applemusic", "apple music integration playlists albums library history sync stations link copy import"),
     SettingsEntry("Navidrome", "Module Manager", "integration/navidrome", "navidrome subsonic opensubsonic self hosted flac lossless server playlists albums genres sync"),
     SettingsEntry("Spotify", "Module Manager", "integration/spotify", "spotify import playlists liked songs albums canvas link copy"),
-    SettingsEntry("Discord", "Integrations", DiscordRoute, "discord rich presence rpc status activity listening playing profile behaviour pause clear"),
     SettingsEntry("Last.fm", "Integrations", scrobbleServiceRoute(ScrobbleSite.LASTFM), "lastfm scrobble scrobbling history stats account sign in"),
     SettingsEntry("Libre.fm", "Integrations", scrobbleServiceRoute(ScrobbleSite.LIBREFM), "librefm scrobble scrobbling history stats account sign in"),
     SettingsEntry("ListenBrainz", "Integrations", scrobbleServiceRoute(ScrobbleSite.LISTENBRAINZ), "listenbrainz musicbrainz scrobble scrobbling history stats account token sign in"),

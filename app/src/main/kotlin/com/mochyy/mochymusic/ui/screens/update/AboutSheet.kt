@@ -105,29 +105,6 @@ private const val Ofl11Asset = "licenses/ofl-1.1.txt"
 private const val ThirdPartyNoticesAsset = "licenses/third_party_notices.txt"
 private val LicenseParagraphSplit = Regex("\\r?\\n\\r?\\n")
 
-@Immutable
-private data class ContributorEntry(
-    val login: String,
-    val avatarUrl: String,
-    val profileUrl: String,
-)
-
-private val LeadDevs =
-    listOf(
-        LeadDevEntry(
-            name = "Roo",
-            githubUser = "realidkroo",
-            devSpaceIndex = 0,
-            fallbackAvatar = R.drawable.frame_51_3,
-        ),
-        LeadDevEntry(
-            name = "key",
-            githubUser = "realkeichi",
-            devSpaceIndex = 1,
-            fallbackAvatar = R.drawable.dev_keycii,
-        ),
-    )
-
 private val BaseCredits =
     listOf(
         CreditEntry(
@@ -377,76 +354,10 @@ private val Licenses =
     )
 
 //  this guy promote the app
-private val ExtraContributors =
-    listOf(
-        ContributorEntry(
-            login = "swtstvn",
-            avatarUrl = githubAvatarUrl("swtstvn"),
-            profileUrl = "https://github.com/swtstvn",
-        ),
-    )
-
-private val FallbackContributors =
-    listOf(
-        ContributorEntry(
-            login = "realidkroo",
-            avatarUrl = githubAvatarUrl("realidkroo"),
-            profileUrl = "https://github.com/realidkroo",
-        ),
-        ContributorEntry(
-            login = "realkeichi",
-            avatarUrl = githubAvatarUrl("realkeichi"),
-            profileUrl = "https://github.com/realkeichi",
-        ),
-    ) + ExtraContributors
-
-// kept in memory for the session so reopening the about sheet never hits github twice
-@Volatile
-private var cachedContributors: List<ContributorEntry>? = null
-
-// github redirects username.png straight to the user's current avatar without counting against the api rate limit
-private fun githubAvatarUrl(githubUser: String): String = "https://github.com/$githubUser.png?size=160"
-
-private suspend fun fetchContributors(): List<ContributorEntry> {
-    cachedContributors?.let { return it }
-    return withContext(Dispatchers.IO) {
-        runCatching {
-            val url = URL("https://api.github.com/repos/$GithubOwner/$GithubRepo/contributors?per_page=30")
-            val conn =
-                (url.openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 8_000
-                    readTimeout = 8_000
-                    setRequestProperty("Accept", "application/vnd.github+json")
-                    setRequestProperty("User-Agent", "mochy-android")
-                }
-            try {
-                val arr = JSONArray(conn.inputStream.bufferedReader().use { it.readText() })
-                buildList {
-                    for (i in 0 until arr.length()) {
-                        val obj = arr.getJSONObject(i)
-                        val type = obj.optString("type", "User")
-                        if (type.equals("Bot", ignoreCase = true)) continue
-                        val login = obj.optString("login").takeIf { it.isNotBlank() } ?: continue
-                        if (login.endsWith("[bot]", ignoreCase = true)) continue
-                        val avatar = obj.optString("avatar_url").ifBlank { githubAvatarUrl(login) }
-                        val html = obj.optString("html_url").ifBlank { "https://github.com/$login" }
-                        add(ContributorEntry(login = login, avatarUrl = avatar, profileUrl = html))
-                    }
-                }.ifEmpty { FallbackContributors }
-                    .plus(ExtraContributors)
-                    .distinctBy { it.login.lowercase() }
-                    .also { cachedContributors = it }
-            } finally {
-                conn.disconnect()
-            }
-        }.getOrDefault(FallbackContributors)
-    }
-}
-
-fun PopupSheetState.showAboutSheet(onOpenDevSpace: (Int) -> Unit = {}) {
+fun PopupSheetState.showAboutSheet() {
     val popup = this
     show(buttonBar = { SheetPrimaryButton(text = stringResource(R.string.done), onClick = popup::dismiss) }) {
-        AboutSheetContent(popup = popup, onOpenDevSpace = onOpenDevSpace)
+        AboutSheetContent(popup = popup)
     }
 }
 
@@ -479,24 +390,17 @@ private fun PopupSheetState.showLicenseTextSheet(
 @Composable
 private fun ColumnScope.AboutSheetContent(
     popup: PopupSheetState,
-    onOpenDevSpace: (Int) -> Unit,
 ) {
     val context = LocalContext.current
     val installed = shortVersion(BuildConfig.VERSION_NAME)
     val scrollState = rememberScrollState()
     val ringScrollRangePx = with(LocalDensity.current) { 180.dp.toPx() }
-    var contributors by remember { mutableStateOf(cachedContributors ?: FallbackContributors) }
-
-    LaunchedEffect(Unit) {
-        contributors = fetchContributors()
-    }
-
     // the page starts under the sheet's handle now, so the ring and the first row sit that much lower
     val room = sheetHandleRoom()
     Box(Modifier.fillMaxWidth()) {
         // zero-size layout places the spinning ring behind the top icon without pushing the column down
         VersionRing(
-            text = "MOCHY $installed",
+            text = "EDUTUBE $installed",
             scrollProgress = { scrollState.value / ringScrollRangePx },
             modifier =
                 Modifier
@@ -595,29 +499,6 @@ private fun ColumnScope.AboutSheetContent(
             }
 
             Spacer(Modifier.height(18.dp))
-            SectionHeader(stringResource(R.string.about_meet_lead_dev))
-            Spacer(Modifier.height(8.dp))
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(MenuRowSurface)
-                        .padding(vertical = 6.dp),
-            ) {
-                LeadDevs.forEach { dev ->
-                    PersonRow(
-                        name = dev.name,
-                        subtitle = null,
-                        avatarUrl = githubAvatarUrl(dev.githubUser),
-                        fallbackRes = dev.fallbackAvatar,
-                        showArrow = true,
-                        onClick = { onOpenDevSpace(dev.devSpaceIndex) },
-                    )
-                }
-            }
-
-            Spacer(Modifier.height(18.dp))
             SectionHeader(stringResource(R.string.about_we_wont_exist))
             Spacer(Modifier.height(8.dp))
             Column(
@@ -675,27 +556,6 @@ private fun ColumnScope.AboutSheetContent(
                 )
             }
 
-            Spacer(Modifier.height(18.dp))
-            SectionHeader(stringResource(R.string.about_cool_contributors))
-            Spacer(Modifier.height(8.dp))
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(MenuRowSurface)
-                        .padding(vertical = 6.dp),
-            ) {
-                contributors.forEach { contributor ->
-                    PersonRow(
-                        name = contributor.login,
-                        subtitle = null,
-                        avatarUrl = contributor.avatarUrl,
-                        showArrow = false,
-                        onClick = { context.openUrl(contributor.profileUrl) },
-                    )
-                }
-            }
             Spacer(Modifier.height(8.dp))
         }
     }

@@ -211,9 +211,6 @@ private fun FindModulesContent(viewModel: ModulesViewModel, onAdded: (String) ->
     var readyPack by remember { mutableStateOf<PreparedPack?>(null) }
     // several links or files at once, checked and waiting for one yes
     var batch by remember { mutableStateOf<List<BatchItem>?>(null) }
-    var catalog by remember { mutableStateOf<Result<List<CatalogModule>>?>(null) }
-
-    LaunchedEffect(Unit) { catalog = viewModel.catalog() }
 
     fun show(result: LinkCheck) {
         when (result) {
@@ -401,10 +398,6 @@ private fun FindModulesContent(viewModel: ModulesViewModel, onAdded: (String) ->
         )
         problem?.takeIf { problemFromFile }?.let { ProblemText(it) }
 
-        Spacer(Modifier.height(26.dp))
-        SheetLabel(stringResource(R.string.modules_catalog))
-        Spacer(Modifier.height(10.dp))
-        CatalogList(catalog, busy = checking, onPick = { check(it.url) })
     }
 }
 

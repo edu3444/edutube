@@ -224,10 +224,10 @@ internal fun PageSettingsCategoriesBlock(block: PageBlock.SettingsCategories, pa
     val devices = rememberDevicesLink()
     val defs = remember(block.categories) {
         val base = if (block.categories.isEmpty()) {
-            SettingsCategoriesCatalog.filter { it.id != "module_store" || ModuleFeed.FeedUrl.isNotBlank() }
+            SettingsCategoriesCatalog.filter { it.id != "module_store" }
         } else {
             block.categories.mapNotNull(::findSettingsCategory).distinctBy { it.id }
-                .filter { it.id != "module_store" || ModuleFeed.FeedUrl.isNotBlank() }
+                .filter { it.id != "module_store" }
         }
         // modules MUST always remain reachable so a broken look module can always be disabled
         val modules = SettingsCategoriesCatalog.first { it.id == "modules" }

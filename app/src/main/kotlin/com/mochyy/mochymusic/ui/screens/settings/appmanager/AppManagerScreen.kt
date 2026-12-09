@@ -169,7 +169,7 @@ fun AppManagerScreen(
                         overlay.showAddNodeSheet(
                             viewModel, only,
                             onPick = { slot -> viewModel.addNode(slot, spot, wide) },
-                            onGetModules = { navController.navigate(ModuleBrowserRoute) },
+                            onGetModules = { overlay.showFindModulesSheet(modulesViewModel) { id -> openModule(id) } },
                         )
                     },
                     setSplit = viewModel::setSplit,
@@ -200,7 +200,7 @@ fun AppManagerScreen(
                     overlay.showAddNodeSheet(
                         viewModel, null,
                         onPick = { slot -> viewModel.addNode(slot, Spot(center.x / density, center.y / density), wide) },
-                        onGetModules = { navController.navigate(ModuleBrowserRoute) },
+                        onGetModules = { overlay.showFindModulesSheet(modulesViewModel) { id -> openModule(id) } },
                     )
                 },
             )
