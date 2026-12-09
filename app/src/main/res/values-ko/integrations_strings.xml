@@ -35,7 +35,7 @@
     <string name="yt_integration_albums_desc">YouTube Music에서 북마크하거나 업로드한 앨범을 가져와요</string>
     <string name="yt_integration_artists_title">구독한 아티스트</string>
     <string name="yt_integration_artists_desc">구독한 아티스트와 채널을 동기화해요</string>
-    <string name="yt_integration_pull_history_desc">YouTube Music 감상 기록을 Mochy로 복사해요</string>
+    <string name="yt_integration_pull_history_desc">YouTube Music 감상 기록을 EduTube로 복사해요</string>
     <string name="yt_integration_report_plays_desc">감상 내역을 YouTube Music 기록 및 추천에 다시 보내요</string>
     <string name="yt_integration_browse_login_title">홈 및 둘러보기 맞춤 설정</string>
     <string name="yt_integration_browse_login_desc">추천과 믹스에 YouTube 계정을 사용해요</string>
@@ -48,7 +48,7 @@
     <string name="yt_integration_clear_synced_title">동기화된 YouTube 데이터 지우기</string>
     <string name="yt_integration_clear_synced_desc">동기화된 YouTube 좋아요, 앨범, 재생목록을 이 휴대폰에서만 삭제해요</string>
     <string name="yt_integration_clear_dialog_title">이 휴대폰의 동기화된 데이터를 지울까요?</string>
-    <string name="yt_integration_clear_dialog_body">동기화된 YouTube 좋아요, 보관함 항목, 재생목록이 Mochy에서 삭제돼요. YouTube Music 계정에서는 아무것도 삭제되지 않아요.</string>
+    <string name="yt_integration_clear_dialog_body">동기화된 YouTube 좋아요, 보관함 항목, 재생목록이 EduTube에서 삭제돼요. YouTube Music 계정에서는 아무것도 삭제되지 않아요.</string>
     <string name="yt_integration_clear_confirm">로컬 사본 지우기</string>
     <string name="yt_integration_chip_likes">좋아요</string>
     <string name="yt_integration_chip_library">보관함</string>
@@ -67,13 +67,13 @@
     <string name="svc_integration_open_integration">연동 열기</string>
     <string name="svc_integration_open_integration_desc">재생목록, 앨범, 감상 기록을 둘러보고 링크를 복사해요</string>
     <string name="svc_integration_not_connected">연결되지 않음</string>
-    <string name="svc_integration_signed_out_hint">한 번만 로그인하면 재생목록, 저장한 앨범, 감상 기록을 둘러보고, 공유 링크를 복사하고, Mochy로 바로 가져올 수 있어요.</string>
+    <string name="svc_integration_signed_out_hint">한 번만 로그인하면 재생목록, 저장한 앨범, 감상 기록을 둘러보고, 공유 링크를 복사하고, EduTube로 바로 가져올 수 있어요.</string>
     <string name="svc_integration_loading">%1$s에서 불러오는 중…</string>
     <string name="svc_integration_empty_playlists">이 계정에 재생목록이 없어요.</string>
     <string name="svc_integration_empty_albums">이 계정에 저장한 앨범이 없어요.</string>
     <string name="svc_integration_empty_history">최근 감상 기록이 없어요.</string>
     <string name="svc_integration_import_all_history">최근 기록을 재생목록으로 가져오기</string>
-    <string name="svc_integration_import_playlist">Mochy로 가져오기</string>
+    <string name="svc_integration_import_playlist">EduTube로 가져오기</string>
     <string name="svc_integration_copy_link">링크 복사</string>
     <string name="svc_integration_paste_link_title">링크로 복사하거나 가져오기</string>
     <string name="svc_integration_paste_link_hint">%1$s 재생목록, 앨범, 곡 링크를 붙여넣으세요</string>
@@ -83,7 +83,7 @@
     <string name="svc_integration_loading_tracks">곡을 불러오는 중…</string>
     <string name="svc_integration_no_tracks">곡이 없어요.</string>
     <string name="svc_integration_sign_out_title">%1$s에서 로그아웃할까요?</string>
-    <string name="svc_integration_sign_out_body">Mochy에 저장된 %1$s 세션을 지워요. 이미 가져온 재생목록은 보관함에 남아 있어요.</string>
+    <string name="svc_integration_sign_out_body">EduTube에 저장된 %1$s 세션을 지워요. 이미 가져온 재생목록은 보관함에 남아 있어요.</string>
     <string name="apple_integration_subtitle">재생목록, 저장한 앨범, 감상 기록 및 무손실 지원 모듈</string>
     <string name="spotify_integration_subtitle">스트리밍, 검색, 맞춤 알고리즘, 링크, 기록 및 Canvas</string>
     <string name="spotify_integration_canvas_section">지금 재생 중 Canvas</string>
@@ -92,7 +92,7 @@
     <string name="song_share_service_link_copied">%1$s 링크를 복사했어요</string>
     <string name="integration_pack_not_installed">별도 모듈팩 · 탭해서 설치</string>
     <string name="svc_pack_missing_title">%1$s 팩이 설치되지 않음</string>
-    <string name="svc_pack_missing_body">Mochy를 가볍고 모듈식으로 유지하기 위해 %1$s은(는) 별도로 설치하는 .mochypck 모듈팩으로 작동해요.</string>
+    <string name="svc_pack_missing_body">EduTube를 가볍고 모듈식으로 유지하기 위해 %1$s은(는) 별도로 설치하는 .EduTubepck 모듈팩으로 작동해요.</string>
     <string name="svc_pack_install_button">모듈을 열어 팩 설치</string>
     <string name="spotify_pack_highlights">Widevine AAC 256/128 스트리밍, Spotify 검색, 맞춤 추천(Made For You) 및 맞춤 알고리즘, 인기 통계, 스마트 라디오, Spotify 링크 복사, 전체 기간 기록, Canvas를 사용할 수 있어요.</string>
     <string name="apple_pack_highlights">Widevine AAC 256/HE-AAC 스트리밍, 지금 듣기 추천, Apple Music 검색, 재생목록, 저장한 앨범, Apple Music 링크 복사, 전체 기간 기록을 사용할 수 있어요.</string>
@@ -127,14 +127,14 @@
     <string name="svc_integration_play_now">재생</string>
     <string name="svc_integration_like_track">%1$s에 저장</string>
     <string name="svc_integration_empty_for_you">아직 맞춤 추천이 없어요. 곡을 몇 개 재생하거나 당겨서 새로고침하세요.</string>
-    <string name="svc_integration_local_play_tag">Mochy에서 재생함</string>
+    <string name="svc_integration_local_play_tag">EduTube에서 재생함</string>
     <string name="spotify_client_mode_section">Spotify 클라이언트 모드</string>
     <string name="spotify_client_mode_title">Spotify 클라이언트 모드 사용</string>
     <string name="spotify_client_mode_desc">홈에 Spotify 맞춤 추천 및 알고리즘 섹션을 추가하고, 검색 기본값을 Spotify로 바꾸고, Spotify 링크를 복사해요</string>
     <string name="search_service_placeholder">%1$s 검색…</string>
     <string name="svc_home_search_section">홈 및 검색</string>
     <string name="svc_use_for_home_search_title">홈 및 검색에 %1$s 사용</string>
-    <string name="svc_use_for_home_search_desc">Mochy의 홈 피드, 알고리즘, 검색, 곡 링크를 %1$s(으)로 바꿔요</string>
+    <string name="svc_use_for_home_search_desc">EduTube의 홈 피드, 알고리즘, 검색, 곡 링크를 %1$s(으)로 바꿔요</string>
     <string name="spotify_copy_links_title">항상 Spotify 곡 링크 복사</string>
     <string name="spotify_copy_links_desc">곡을 공유하거나 복사할 때 open.spotify.com/track 링크를 찾아 복사해요</string>
     <string name="apple_copy_links_title">항상 Apple Music 곡 링크 복사</string>
@@ -143,9 +143,9 @@
     <string name="svc_sync_auto_title">백그라운드 자동 동기화</string>
     <string name="svc_sync_auto_desc">적은 배터리와 RAM으로 전체 기간 기록, 좋아요, 재생목록을 조용히 동기화해요</string>
     <string name="svc_sync_history_title">전체 기간 감상 기록</string>
-    <string name="svc_sync_history_desc">감상 내역을 계속 Mochy 통계와 리캡에 보관해서 재생 기록이 사라지지 않아요</string>
+    <string name="svc_sync_history_desc">감상 내역을 계속 EduTube 통계와 리캡에 보관해서 재생 기록이 사라지지 않아요</string>
     <string name="svc_sync_likes_title">양방향 좋아요 동기화</string>
-    <string name="svc_sync_likes_desc">좋아요 표시한 곡을 가져오고, Mochy에서 누른 좋아요를 계정에도 반영해요</string>
+    <string name="svc_sync_likes_desc">좋아요 표시한 곡을 가져오고, EduTube에서 누른 좋아요를 계정에도 반영해요</string>
     <string name="svc_sync_playlists_title">양방향 재생목록 동기화</string>
     <string name="svc_sync_playlists_desc">가져온 재생목록을 최신 상태로 유지하고, 이름 변경과 추가한 곡을 계정에도 반영해요</string>
 </resources>

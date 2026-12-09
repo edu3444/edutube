@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="builtin_module_apple_description">Lit votre abonnement Apple Music dans Mochy, en AAC 256, avec tous les effets d\'Audio Lab</string>
+    <string name="builtin_module_apple_description">Lit votre abonnement Apple Music dans EduTube, en AAC 256, avec tous les effets d\'Audio Lab</string>
     <string name="builtin_module_monochrome_description">FLAC sans perte pour chaque titre disponible sur Monochrome, sans compte requis, avec tous les effets d\'Audio Lab</string>
     <string name="builtin_module_jiosaavn_description">Catalogue de JioSaavn en AAC jusqu\'à 320 kbps, sans compte requis. Idéal pour la musique indienne</string>
     <string name="builtin_module_stream">Flux</string>

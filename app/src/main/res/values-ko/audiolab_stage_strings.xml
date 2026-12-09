@@ -59,9 +59,9 @@
     <string name="stage_output_hdmi">TV 또는 HDMI</string>
     <string name="stage_kind_headphones">헤드폰</string>
     <string name="stage_kind_speaker">스피커</string>
-    <string name="stage_output_guessed">Mochy가 기기를 보고 추측했어요. 틀렸다면 맞는 걸 골라 주세요.</string>
+    <string name="stage_output_guessed">EduTube가 기기를 보고 추측했어요. 틀렸다면 맞는 걸 골라 주세요.</string>
     <string name="stage_output_set">이 기기에 대해 직접 고른 설정이에요.</string>
-    <string name="stage_output_reset">Mochy가 추측하게 두기</string>
+    <string name="stage_output_reset">EduTube가 추측하게 두기</string>
     <string name="stage_on_speakers">스피커에서는</string>
     <string name="stage_speakers_off">끄기</string>
     <string name="stage_speakers_stereo">일반 스테레오</string>

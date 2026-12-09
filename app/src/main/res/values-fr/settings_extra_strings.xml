@@ -29,7 +29,7 @@
     <string name="cipher_status_not_loaded">Non chargé</string>
     <string name="cipher_status_stale">Obsolète — actualisation à la prochaine lecture</string>
     <string name="cipher_status_ready">Prêt</string>
-    <string name="cipher_card_description">YouTube signe ses URL de flux avec un script de lecteur qui change périodiquement. mochy met ce script en cache et le retélécharge automatiquement.</string>
+    <string name="cipher_card_description">YouTube signe ses URL de flux avec un script de lecteur qui change périodiquement. EduTube met ce script en cache et le retélécharge automatiquement.</string>
     <string name="cipher_player_id">ID du lecteur</string>
     <string name="cipher_last_updated">Dernière mise à jour</string>
     <string name="cipher_script_size">Taille du script</string>
@@ -101,10 +101,10 @@
     <string name="discord_no_browser_toast">Aucun navigateur disponible pour ouvrir la page de connexion Discord.</string>
     <string name="discord_settings_title">Discord</string>
     <string name="discord_subtitle_rich_presence">Rich Presence sur votre profil</string>
-    <string name="discord_status_not_configured">Non configuré dans cette version de Mochy</string>
+    <string name="discord_status_not_configured">Non configuré dans cette version de EduTube</string>
     <string name="discord_status_signing_in">Connexion…</string>
     <string name="discord_status_login_below">Connectez-vous ci-dessous pour l\'activer</string>
-    <string name="discord_status_off">Désactivé : votre profil n\'affiche rien de Mochy</string>
+    <string name="discord_status_off">Désactivé : votre profil n\'affiche rien de EduTube</string>
     <string name="discord_status_live">Affiché sur votre profil maintenant</string>
     <string name="discord_status_connecting">Connexion à Discord…</string>
     <string name="discord_status_retrying">Impossible de joindre Discord. Nouvelle tentative…</string>
@@ -141,7 +141,7 @@
     <string name="discord_cd_close">Fermer</string>
     <string name="discord_spin_full_turn">Un tour complet</string>
     <string name="discord_spin_smoothness">Fluidité</string>
-    <string name="discord_spin_note">Tourne en continu. Discord ne pouvant afficher que des images en ligne, Mochy crée un GIF de la pochette et l\'héberge gratuitement sur uguu.se (qui le supprime au bout de trois heures). Une rotation plus lente et plus fluide génère un GIF plus lourd qui met un peu plus de temps à apparaître ; l\'image fixe s\'affiche en attendant. 50 fps est la fluidité maximale d\'un GIF.</string>
+    <string name="discord_spin_note">Tourne en continu. Discord ne pouvant afficher que des images en ligne, EduTube crée un GIF de la pochette et l\'héberge gratuitement sur uguu.se (qui le supprime au bout de trois heures). Une rotation plus lente et plus fluide génère un GIF plus lourd qui met un peu plus de temps à apparaître ; l\'image fixe s\'affiche en attendant. 50 fps est la fluidité maximale d\'un GIF.</string>
     <string name="discord_placeholder_list_title">Liste des variables</string>
     <string name="discord_placeholder_example_title">Par exemple, ce nom d\'activité</string>
     <string name="discord_placeholder_shows_up_as">apparaît comme</string>
@@ -153,7 +153,7 @@
     <string name="discord_image_artwork">Pochette du titre</string>
     <string name="discord_image_artist">Photo de l\'artiste</string>
     <string name="discord_image_playback_status">État de lecture</string>
-    <string name="discord_image_app_logo">Logo Mochy</string>
+    <string name="discord_image_app_logo">Logo EduTube</string>
     <string name="discord_image_spinning_artist">Photo de l\'artiste rotative</string>
     <string name="discord_image_spinning_artwork">Pochette du titre rotative</string>
     <string name="discord_image_custom">Votre propre image</string>
@@ -162,7 +162,7 @@
     <string name="discord_image_canvas_or_apple">Spotify Canvas ou pochette animée Apple Music</string>
     <string name="discord_canvas_smoothness">Fluidité</string>
     <string name="discord_canvas_size">Taille de l\'image</string>
-    <string name="discord_canvas_note">Discord ne lit pas les vidéos ; Mochy en crée donc un GIF en boucle et l\'héberge gratuitement sur uguu.se (qui le supprime au bout de trois heures). Plus de fps et une plus grande taille génèrent un GIF plus lourd et plus long à apparaître ; la pochette fixe s\'affiche en attendant. Un GIF dépassant 4 Mo perd une image sur deux. Si le titre se termine avant la fin, la création continue en arrière-plan pour la prochaine écoute.</string>
+    <string name="discord_canvas_note">Discord ne lit pas les vidéos ; EduTube en crée donc un GIF en boucle et l\'héberge gratuitement sur uguu.se (qui le supprime au bout de trois heures). Plus de fps et une plus grande taille génèrent un GIF plus lourd et plus long à apparaître ; la pochette fixe s\'affiche en attendant. Un GIF dépassant 4 Mo perd une image sur deux. Si le titre se termine avant la fin, la création continue en arrière-plan pour la prochaine écoute.</string>
     <string name="discord_canvas_idle">La progression s\'affiche ici pendant la création du GIF</string>
     <string name="discord_canvas_making">Création du GIF pour %1$s</string>
     <string name="discord_canvas_ready">GIF prêt pour %1$s</string>
@@ -180,11 +180,11 @@
     <string name="discord_target_spotify">Spotify</string>
     <string name="discord_target_apple_music">Apple Music</string>
     <string name="discord_target_tidal">Tidal</string>
-    <string name="discord_target_mochy">Mochy sur GitHub</string>
+    <string name="discord_target_mochy">EduTube sur GitHub</string>
     <string name="discord_ph_name">Nom du titre</string>
     <string name="discord_ph_artist">Nom de l\'artiste</string>
     <string name="discord_ph_album">Album</string>
-    <string name="discord_ph_app">Mochy</string>
+    <string name="discord_ph_app">EduTube</string>
     <string name="discord_ph_quality">Format et débit, par ex. OPUS · 160 kbps</string>
     <string name="discord_ph_apple">Le logo Apple (visible uniquement sur les appareils Apple)</string>
     <string name="discord_enable_rich_presence">Activer Rich Presence</string>

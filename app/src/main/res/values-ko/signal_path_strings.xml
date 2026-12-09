@@ -17,7 +17,7 @@
     <string name="signal_badge_reshaped">변경됨</string>
     <string name="signal_badge_rounded">반올림됨</string>
     <string name="signal_badge_bypassed">우회됨</string>
-    <string name="signal_badge_mochy">Mochy 하이파이</string>
+    <string name="signal_badge_mochy">EduTube 하이파이</string>
     <string name="signal_badge_android">Android</string>
     <string name="signal_badge_stretch">타임 스트레치</string>
     <string name="signal_badge_as_needed">Android가 결정</string>
@@ -42,7 +42,7 @@
     <string name="signal_value_float_holds">32비트 부동소수점, %1$d비트 전부 보존</string>
     <string name="signal_value_none_bitperfect">없음, 비트 퍼펙트</string>
     <string name="signal_value_none">없음</string>
-    <string name="signal_value_mochy_rs">%1$s → %2$s, Mochy의 sinc 필터</string>
+    <string name="signal_value_mochy_rs">%1$s → %2$s, EduTube의 sinc 필터</string>
     <string name="signal_value_android_rs">Android 믹서에서 %1$s → %2$s</string>
     <string name="signal_value_off">꺼짐</string>
     <string name="signal_value_untouched">손대지 않음</string>
@@ -50,8 +50,8 @@
     <string name="signal_value_stream_padded">%1$s / %2$d비트 (%3$d비트 슬롯)</string>
     <string name="signal_value_buffer">%1$d프레임 · %2$d ms</string>
     <string name="signal_path_bitperfect_usb">Android의 비트 퍼펙트 USB 출력</string>
-    <string name="signal_path_direct_usb">Mochy 자체 USB 드라이버</string>
-    <string name="signal_path_direct_libusb">libusb를 통한 Mochy USB 드라이버</string>
+    <string name="signal_path_direct_usb">EduTube 자체 USB 드라이버</string>
+    <string name="signal_path_direct_libusb">libusb를 통한 EduTube USB 드라이버</string>
     <string name="signal_path_aaudio_usb">USB DAC로 가는 독점 AAudio 스트림</string>
     <string name="signal_path_aaudio_dac">내장 DAC로 가는 독점 AAudio 스트림</string>
     <string name="signal_path_mixer_bitperfect">Android 믹서, DAC는 비트 퍼펙트로 설정됨</string>
@@ -76,9 +76,9 @@
     <string name="signal_value_lossy">손실, %1$s</string>
     <string name="signal_value_exact">원본 그대로, 디코딩된 모든 비트 유지</string>
     <string name="signal_value_untouched_after_decode">디코딩 후 손대지 않음</string>
-    <string name="signal_value_rounded">Mochy에 전달되기 전에 반올림됨</string>
+    <string name="signal_value_rounded">EduTube에 전달되기 전에 반올림됨</string>
     <string name="signal_value_reshaped">디코더가 샘플레이트나 채널을 바꿈</string>
-    <string name="signal_value_converted">Mochy가 DAC가 지원하는 샘플레이트로 변환함</string>
+    <string name="signal_value_converted">EduTube가 DAC가 지원하는 샘플레이트로 변환함</string>
     <string name="signal_value_decoder_exact">원본 그대로, 파일 자체의 비트 깊이와 샘플레이트</string>
     <string name="signal_value_cut">16비트로 축소됨</string>
     <string name="signal_value_bypassed">우회됨</string>
@@ -90,7 +90,7 @@
     <string name="signal_value_volume_fixed">최대, DAC에 자체 볼륨이 없음</string>
     <string name="signal_value_volume_full">휴대폰 볼륨 최대, 손대지 않음</string>
     <string name="signal_value_volume_scaled">Android가 조정할 수 있음, 휴대폰 볼륨 %1$d%%</string>
-    <string name="signal_value_volume_mochy">Mochy가 %1$d%%로 조절</string>
+    <string name="signal_value_volume_mochy">EduTube가 %1$d%%로 조절</string>
     <string name="signal_value_volume_normalized">곡 음량 평준화가 변경함</string>
     <string name="signal_value_volume_mixer">Android 믹서가 조절</string>
     <string name="signal_value_clean">깨끗함</string>

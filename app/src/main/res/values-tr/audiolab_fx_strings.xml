@@ -54,7 +54,7 @@
     <string name="fx_curve_steep">Dik</string>
     <string name="fx_curve">Eğri</string>
     <string name="fx_volume_limit">Ses sınırı</string>
-    <string name="fx_volume_note">Mochy\'nin kendi sesini (oynatıcının kaydırıcısı, solmalar ve bastırmalar) şekillendirir. Sınır, uygulamanın asla aşamayacağı yüksekliği belirler.</string>
+    <string name="fx_volume_note">EduTube\'nin kendi sesini (oynatıcının kaydırıcısı, solmalar ve bastırmalar) şekillendirir. Sınır, uygulamanın asla aşamayacağı yüksekliği belirler.</string>
     <string name="fx_reverb_title">Yankı</string>
     <string name="fx_reverb_room">Oda</string>
     <string name="fx_reverb_studio">Stüdyo</string>

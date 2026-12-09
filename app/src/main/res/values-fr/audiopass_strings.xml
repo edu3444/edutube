@@ -8,7 +8,7 @@
 
     <string name="audiopass_status_label">statut</string>
     <string name="audiopass_status_connected">Connecté</string>
-    <string name="audiopass_status_driven">Piloté par Mochy</string>
+    <string name="audiopass_status_driven">Piloté par EduTube</string>
     <string name="audiopass_status_bluetooth">Bluetooth</string>
     <string name="audiopass_status_wired">Casque</string>
     <string name="audiopass_status_none">Non connecté</string>
@@ -56,14 +56,14 @@
     <string name="audiopass_bt_open_developer">Ouvrir les options développeur</string>
     <string name="audiopass_bt_developer_off">Activez d\'abord les Options pour les développeurs : appuyez 7 fois sur Numéro de build dans À propos du téléphone.</string>
     <string name="audiopass_bt_permission">Afficher le codec</string>
-    <string name="audiopass_bt_permission_hint">Mochy a besoin de l\'autorisation Appareils à proximité pour détecter le codec utilisé par votre casque.</string>
+    <string name="audiopass_bt_permission_hint">EduTube a besoin de l\'autorisation Appareils à proximité pour détecter le codec utilisé par votre casque.</string>
     <string name="audiopass_bt_unknown_hint">Ce téléphone n\'indique pas immédiatement le codec aux applications. Il apparaîtra ici dès qu\'il changera.</string>
 
     <string name="audiopass_options">Options</string>
     <string name="audiopass_prefer_usb">Utiliser le DAC une fois branché</string>
     <string name="audiopass_hires">Sortie Hi-Res (32 bits)</string>
     <string name="audiopass_exclusive">Mode exclusif</string>
-    <string name="audiopass_resampler">Rééchantillonneur Hi-Fi de Mochy</string>
+    <string name="audiopass_resampler">Rééchantillonneur Hi-Fi de EduTube</string>
     <string name="audiopass_passthrough">Passthrough bit-perfect</string>
     <string name="audiopass_modes">Modes</string>
     <string name="audiopass_mode_song_rate">Fréquence du titre</string>
@@ -71,11 +71,11 @@
     <string name="audiopass_mode_bit_perfect">Bit-perfect</string>
     <string name="audiopass_mode_bit_perfect_desc">Android transmet chaque titre sans perte au DAC sans aucune modification.</string>
     <string name="audiopass_mode_direct_usb">USB direct</string>
-    <string name="audiopass_mode_direct_usb_desc">Mochy pilote directement le DAC sur toute version d\'Android et règle le volume sur le DAC. Demande l\'accès USB.</string>
+    <string name="audiopass_mode_direct_usb_desc">EduTube pilote directement le DAC sur toute version d\'Android et règle le volume sur le DAC. Demande l\'accès USB.</string>
     <string name="audiopass_mode_exclusive_usb">USB exclusif</string>
-    <string name="audiopass_mode_exclusive_usb_desc">Le DAC s\'ouvre uniquement pour Mochy à la fréquence du titre. Tous les téléphones ne l\'autorisent pas.</string>
+    <string name="audiopass_mode_exclusive_usb_desc">Le DAC s\'ouvre uniquement pour EduTube à la fréquence du titre. Tous les téléphones ne l\'autorisent pas.</string>
     <string name="audiopass_mode_exclusive_dac">DAC intégré</string>
-    <string name="audiopass_mode_exclusive_dac_desc">Pour les baladeurs équipés d\'un DAC dédié : la prise casque s\'ouvre uniquement pour Mochy.</string>
+    <string name="audiopass_mode_exclusive_dac_desc">Pour les baladeurs équipés d\'un DAC dédié : la prise casque s\'ouvre uniquement pour EduTube.</string>
     <string name="audiopass_mode_needs">Requiert Android %1$s</string>
 
     <string name="audiopass_blockers_title">Le mode bit-perfect attend la désactivation de ces options</string>
@@ -91,18 +91,18 @@
     <string name="audiopass_blocker_lossy">Les titres avec perte (YouTube, Apple Music) sont toujours lus normalement.</string>
     <string name="audiopass_now_bitperfect">Bit-perfect vers %1$s · %2$s kHz · %3$s bits</string>
     <string name="audiopass_now_untouched">Transmis intact vers %1$s · %2$s kHz · %3$s bits. Ce titre avait déjà été compressé avant d\'arriver ici.</string>
-    <string name="audiopass_now_inexact">Parvient à %1$s sans modification, mais les échantillons de ce titre avaient déjà été arrondis avant d\'arriver dans Mochy.</string>
+    <string name="audiopass_now_inexact">Parvient à %1$s sans modification, mais les échantillons de ce titre avaient déjà été arrondis avant d\'arriver dans EduTube.</string>
     <string name="audiopass_now_waiting">Prêt. Le prochain titre compatible ira directement au DAC.</string>
     <string name="audiopass_now_fell">Un titre en %1$s kHz et %2$s bits n\'a pas pu ouvrir le DAC ainsi ; il est donc lu normalement.</string>
     <string name="audiopass_usb_title">USB direct</string>
     <string name="audiopass_usb_permission">Autoriser l\'accès USB</string>
     <string name="audiopass_usb_permission_hint">Android le demande à chaque branchement du DAC. Tant que vous ne l\'autorisez pas, les titres sont lus normalement.</string>
-    <string name="audiopass_usb_no_dac">Branchez un USB DAC et Mochy prend le relais.</string>
+    <string name="audiopass_usb_no_dac">Branchez un USB DAC et EduTube prend le relais.</string>
     <string name="audiopass_fixed_volume">DAC sans contrôle de volume propre</string>
     <string name="audiopass_usb_driver">Pilote USB</string>
-    <string name="audiopass_usb_driver_mochy">Propre à Mochy</string>
+    <string name="audiopass_usb_driver_mochy">Propre à EduTube</string>
     <string name="audiopass_usb_driver_libusb">libusb</string>
-    <string name="audiopass_usb_driver_desc">Le pilote propre à Mochy dialogue directement avec le DAC. libusb est la bibliothèque open source utilisée par de nombreux lecteurs audio USB ; essayez-la si un DAC produit des clics, reste muet ou ne démarre pas, puis revenez en arrière si ce n\'est pas mieux.</string>
+    <string name="audiopass_usb_driver_desc">Le pilote propre à EduTube dialogue directement avec le DAC. libusb est la bibliothèque open source utilisée par de nombreux lecteurs audio USB ; essayez-la si un DAC produit des clics, reste muet ou ne démarre pas, puis revenez en arrière si ce n\'est pas mieux.</string>
     <string name="audiopass_dac_volume">Volume du DAC</string>
     <string name="audiopass_dac_volume_desc">Réglé directement sur le DAC, sans mise à l\'échelle du son. Les touches de volume le contrôlent aussi.</string>
     <string name="audiopass_value_db">%1$s dB</string>
@@ -122,7 +122,7 @@
     <string name="audiopass_stat_skip_decoded_16">Ce titre a démarré avant l\'activation du passthrough et a déjà été réduit en 16 bits. Le suivant ira directement au DAC</string>
     <string name="audiopass_stat_skip_fell">Cette fréquence et cette profondeur de bits n\'ont pas pu ouvrir le DAC précédemment ; lecture normale</string>
     <string name="audiopass_stat_skip_no_dac">Aucun DAC trouvé pour ce mode. Branchez-le ou choisissez un autre mode</string>
-    <string name="audiopass_stat_skip_no_access">Mochy ne peut pas encore utiliser le DAC. Appuyez sur Autoriser l\'accès USB sur la page Audio Pass</string>
+    <string name="audiopass_stat_skip_no_access">EduTube ne peut pas encore utiliser le DAC. Appuyez sur Autoriser l\'accès USB sur la page Audio Pass</string>
     <string name="audiopass_stat_skip_dac_cant">Votre DAC ne dispose d\'aucun réglage pour la fréquence et la profondeur de bits de ce titre</string>
     <string name="audiopass_stat_unknown">Activé, mais ce titre a été lu normalement</string>
 

@@ -32,7 +32,7 @@
     <string name="car_pair_code">Code d\'association</string>
     <string name="car_pair_status">Statut</string>
     <string name="car_pair_how">Comment associer</string>
-    <string name="car_pair_steps">Sur l\'autre téléphone, ouvrez Mochy et allez dans Paramètres › Intégration d\'appareils › Ajouter un appareil, puis saisissez ce code. Les deux téléphones doivent être sur le même Wi-Fi.</string>
+    <string name="car_pair_steps">Sur l\'autre téléphone, ouvrez EduTube et allez dans Paramètres › Intégration d\'appareils › Ajouter un appareil, puis saisissez ce code. Les deux téléphones doivent être sur le même Wi-Fi.</string>
     <string name="car_pair_waiting">Non connecté. En attente d\'un téléphone à associer.</string>
     <string name="car_pair_connected">Connecté à %1$s</string>
     <plurals name="car_pair_connected_more">

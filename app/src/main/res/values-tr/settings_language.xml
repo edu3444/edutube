@@ -29,7 +29,7 @@
     <string name="spotify_canvas_row_off">Kapalı</string>
     <string name="spotify_canvas_subtitle">Şarkılarının arkasında sanatçı videoları</string>
     <string name="spotify_canvas_what_title">Bu nedir?</string>
-    <string name="spotify_canvas_what">Spotify Canvas, sanatçıların şarkılarına koyduğu kısa döngüsel videodur. Spotify\'a giriş yap, Mochy oraya da Canvas sırası altında verdiğin yerde bakabilsin. Olmayan şarkılar kapağını korur.</string>
+    <string name="spotify_canvas_what">Spotify Canvas, sanatçıların şarkılarına koyduğu kısa döngüsel videodur. Spotify\'a giriş yap, EduTube oraya da Canvas sırası altında verdiğin yerde bakabilsin. Olmayan şarkılar kapağını korur.</string>
     <string name="spotify_canvas_use">Spotify Canvas\'ı kullan</string>
     <string name="spotify_canvas_use_desc">Spotify\'da da canvas ara</string>
     <string name="spotify_canvas_account">Hesap</string>
@@ -37,7 +37,7 @@
     <string name="spotify_canvas_signed_out">Giriş yapılmadı</string>
     <string name="spotify_canvas_sign_in">Spotify\'a giriş yap</string>
     <string name="spotify_canvas_sign_out">Çıkış yap</string>
-    <string name="spotify_canvas_note">Girişin bu telefonda Mochy\'de kalır ve Spotify içe aktarma da aynısını kullanır. Spotify buna resmi olarak izin vermiyor, bu yüzden riski sana ait.</string>
+    <string name="spotify_canvas_note">Girişin bu telefonda EduTube\'de kalır ve Spotify içe aktarma da aynısını kullanır. Spotify buna resmi olarak izin vermiyor, bu yüzden riski sana ait.</string>
     <string name="appearance_global">Genel Görünüm</string>
     <string name="appearance_blur">Bulanıklık</string>
     <string name="appearance_blur_desc">Oynatıcı ve gezinme boyunca cam bulanıklığı</string>
@@ -58,7 +58,7 @@
     <string name="settings_albums_from_likes">Beğenilen şarkılardan albümler</string>
     <string name="proxy_status_off">Kapalı</string>
     <string name="proxy_status_on">Açık, %1$s üzerinden</string>
-    <string name="proxy_intro">Mochy\'nin YouTube trafiğini başka bir sunucudan gönder. YouTube ağını engellediğinde veya YouTube Music yaşadığın yerde yoksa yardımcı olur.</string>
+    <string name="proxy_intro">EduTube\'nin YouTube trafiğini başka bir sunucudan gönder. YouTube ağını engellediğinde veya YouTube Music yaşadığın yerde yoksa yardımcı olur.</string>
     <string name="proxy_use">Bir proxy kullan</string>
     <string name="proxy_use_needs_address">Önce proxy\'nin adresini ekle</string>
     <string name="proxy_address">Adres</string>
@@ -123,10 +123,10 @@
     <string name="customise_reset">Varsayılana sıfırla</string>
     <string name="customise_cover_rounding">Kapak\nyuvarlaklığı</string>
     <string name="customise_icons">Simgeler</string>
-    <string name="customise_icons_caption">Ana ekranın yeni simgeyi göstermesi birkaç saniye sürebilir. Oradan Mochy\'yi açmak da o simgeyle başlar.</string>
-    <string name="app_icon_family_mark">Mochy</string>
-    <string name="app_icon_family_outline">Mochy anahat</string>
-    <string name="app_icon_family_anime">Anime Mochy</string>
+    <string name="customise_icons_caption">Ana ekranın yeni simgeyi göstermesi birkaç saniye sürebilir. Oradan EduTube\'yi açmak da o simgeyle başlar.</string>
+    <string name="app_icon_family_mark">EduTube</string>
+    <string name="app_icon_family_outline">EduTube anahat</string>
+    <string name="app_icon_family_anime">Anime EduTube</string>
     <string name="app_icon_default">Varsayılan</string>
     <string name="app_icon_white">Beyaz</string>
     <string name="app_icon_black">Siyah</string>
@@ -137,10 +137,10 @@
     <string name="app_icon_outline_black">Siyah</string>
     <string name="app_icon_outline_material">Material u</string>
     <string name="app_icon_outline_transparent">Saydam</string>
-    <string name="app_icon_anime_white">Mochy beyaz</string>
-    <string name="app_icon_anime_dark">Mochy koyu</string>
-    <string name="app_icon_anime_material">Mochy material u</string>
-    <string name="app_icon_anime_transparent">Mochy saydam</string>
+    <string name="app_icon_anime_white">EduTube beyaz</string>
+    <string name="app_icon_anime_dark">EduTube koyu</string>
+    <string name="app_icon_anime_material">EduTube material u</string>
+    <string name="app_icon_anime_transparent">EduTube saydam</string>
     <string name="customise_icons_show_all">Tüm simgeleri göster</string>
     <string name="customise_icons_show_less">Daha az simge göster</string>
     <string name="app_icon_customize">Kişiselleştir</string>

@@ -13,7 +13,7 @@
     <string name="devices_status_controlling">Contrôlé depuis ici</string>
     <string name="devices_status_connected_detail">Vous pouvez vous contrôler mutuellement</string>
     <string name="devices_stay_reachable">Rester joignable en arrière-plan</string>
-    <string name="devices_stay_reachable_detail">Vos appareils peuvent synchroniser, diffuser et contrôler même lorsque Mochy est fermé. Affiche une notification discrète.</string>
+    <string name="devices_stay_reachable_detail">Vos appareils peuvent synchroniser, diffuser et contrôler même lorsque EduTube est fermé. Affiche une notification discrète.</string>
     <string name="devices_in_player_menu">Afficher mes appareils dans le menu du lecteur</string>
     <string name="devices_in_player_menu_detail">Lancez la lecture dessus, mettez des titres en file d\'attente ou contrôlez-les depuis le menu du lecteur</string>
     <string name="devices_notification_title">Vos appareils peuvent joindre ce téléphone</string>
@@ -31,7 +31,7 @@
     <string name="devices_remote_control_phone_detail">Lancez la lecture, passez les titres et modifiez les paramètres de l\'un depuis l\'autre téléphone</string>
     <string name="devices_remote_control_computer_detail">Lancez la lecture, passez les titres et modifiez les paramètres depuis ce téléphone ou l\'ordinateur</string>
     <string name="devices_auto_control">Prendre le contrôle à la connexion</string>
-    <string name="devices_auto_control_detail">Dès que Mochy s\'ouvre dessus, ce téléphone devient sa télécommande</string>
+    <string name="devices_auto_control_detail">Dès que EduTube s\'ouvre dessus, ce téléphone devient sa télécommande</string>
     <string name="devices_stream_local">Diffuser les fichiers locaux depuis cet appareil</string>
     <string name="devices_stream_local_detail">Vos téléchargements et fichiers audio y sont lus directement depuis ce téléphone</string>
     <string name="devices_override_library">Remplacer la bibliothèque de l\'appareil</string>
@@ -45,7 +45,7 @@
     <string name="devices_pairing_code">Code du mode d\'association</string>
     <string name="devices_detected">Détectés</string>
     <string name="devices_looking">Recherche d\'appareils…</string>
-    <string name="devices_looking_detail">Ouvrez Ajouter un appareil sur votre autre téléphone, dans Intégration d\'appareils de Mochy sur votre ordinateur, ou sur la page du téléphone dans Mochy sur votre TV</string>
+    <string name="devices_looking_detail">Ouvrez Ajouter un appareil sur votre autre téléphone, dans Intégration d\'appareils de EduTube sur votre ordinateur, ou sur la page du téléphone dans EduTube sur votre TV</string>
     <string name="devices_connect">Connecter</string>
     <string name="devices_or">Ou</string>
     <string name="devices_enter_code">Saisir le code</string>
@@ -55,7 +55,7 @@
     <string name="devices_wrong_code">Ce code ne correspond pas. Vérifiez l\'autre écran et réessayez.</string>
     <string name="devices_pair_full">L\'un des deux appareils possède déjà 10 appareils. Dissociez-en un d\'abord.</string>
     <string name="devices_pair_failed">Impossible de le joindre. Assurez-vous que les deux appareils sont sur le même Wi-Fi.</string>
-    <string name="devices_pair_outdated">Cet appareil exécute une version plus ancienne de Mochy. Mettez-le à jour, puis réessayez le code</string>
+    <string name="devices_pair_outdated">Cet appareil exécute une version plus ancienne de EduTube. Mettez-le à jour, puis réessayez le code</string>
 
     <!-- mode contrôle à distance -->
     <string name="remote_controlling">Contrôle de %1$s</string>
@@ -63,7 +63,7 @@
     <string name="remote_playing">En lecture</string>
     <string name="remote_paused">En pause</string>
     <string name="remote_connecting">Vérification de la lecture en cours…</string>
-    <string name="remote_unreachable">Impossible de le joindre pour le moment. Mochy y est-il ouvert ?</string>
+    <string name="remote_unreachable">Impossible de le joindre pour le moment. EduTube y est-il ouvert ?</string>
     <string name="remote_up_next">À suivre</string>
     <string name="remote_hand_over">Lire la file d\'attente de ce téléphone sur %1$s</string>
     <string name="remote_queued_on">Ajouté à la file d\'attente sur %1$s</string>
@@ -77,7 +77,7 @@
     <string name="remote_remove_from_queue">Supprimer de la file d\'attente</string>
     <string name="remote_settings_on">Paramètres sur %1$s</string>
     <string name="remote_settings_loading">Récupération de ses paramètres…</string>
-    <string name="remote_settings_failed">Impossible de récupérer ses paramètres. Assurez-vous que Mochy y est ouvert et autorise ce téléphone à le contrôler.</string>
+    <string name="remote_settings_failed">Impossible de récupérer ses paramètres. Assurez-vous que EduTube y est ouvert et autorise ce téléphone à le contrôler.</string>
     <string name="remote_settings_retry">Réessayer</string>
     <string name="remote_setting_failed">Impossible de modifier ce paramètre sur %1$s</string>
     <string name="remote_seconds">%1$d s</string>

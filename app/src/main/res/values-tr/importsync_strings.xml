@@ -17,7 +17,7 @@
     <string name="import_sync_sync_desc_connected">YouTube hesabı bağlı: çalma listeleri, beğeniler ve geçmiş</string>
     <string name="import_sync_tunemymusic_title">TuneMyMusic CSV</string>
     <string name="import_sync_backup_title">Yedek</string>
-    <string name="import_sync_export_csv_title">Mochy CSV\'sine aktar</string>
+    <string name="import_sync_export_csv_title">EduTube CSV\'sine aktar</string>
     <string name="import_sync_exporting">Dışa aktarılıyor…</string>
     <string name="import_sync_btn_ok">Tamam</string>
     <string name="yt_sync_account_header">YouTube hesabı</string>
@@ -39,7 +39,7 @@
     <string name="yt_sync_dialog_sign_out_body">Kütüphanende zaten olan her şey kalır. Tekrar giriş yapana kadar senkron durur.</string>
     <string name="yt_sync_dialog_upload_title">Yerel çalma listeleri YouTube\'a konulsun mu?</string>
     <string name="yt_sync_dialog_upload_create">Oluştur</string>
-    <string name="yt_sync_dialog_upload_body">Yalnızca Mochy\'de var olan her çalma listesi YouTube hesabında özel bir kopya alır. Sonrasında değişiklikler ikisine de gider.</string>
+    <string name="yt_sync_dialog_upload_body">Yalnızca EduTube\'de var olan her çalma listesi YouTube hesabında özel bir kopya alır. Sonrasında değişiklikler ikisine de gider.</string>
     <string name="yt_sync_cancel">İptal</string>
     <string name="yt_login_title">YouTube\'a giriş yap</string>
     <string name="yt_login_signed_in_as">%1$s olarak giriş yapıldı</string>
@@ -56,14 +56,14 @@
     <string name="import_providers_signin_header">Giriş yap ve seç</string>
     <string name="import_providers_link_header">Veya herkese açık bir bağlantı yapıştır</string>
     <string name="import_providers_file_header">Dosyadan</string>
-    <string name="import_mochy_backup_title">Mochy yedeği</string>
+    <string name="import_mochy_backup_title">EduTube yedeği</string>
     <string name="import_providers_other_header">Diğer servisler</string>
     <string name="import_other_services_title">Amazon Music, SoundCloud, Pandora…</string>
     <string name="account_resync_looking">%1$s üzerinde yeni şarkılar aranıyor…</string>
     <string name="account_resync_missing">Orada %1$s bulunamadı.</string>
     <string name="account_import_signin_title">%1$s hesabına giriş yap</string>
-    <string name="account_import_resync_subtitle">%1$s\'nin kendi sayfasında. Mochy yalnızca yeniden senkronize ettiğin çalma listesini okur</string>
-    <string name="account_import_signin_subtitle">%1$s\'nin kendi sayfasında. Mochy yalnızca çalma listelerini okur</string>
+    <string name="account_import_resync_subtitle">%1$s\'nin kendi sayfasında. EduTube yalnızca yeniden senkronize ettiğin çalma listesini okur</string>
+    <string name="account_import_signin_subtitle">%1$s\'nin kendi sayfasında. EduTube yalnızca çalma listelerini okur</string>
     <string name="account_import_ytm_needs_signin">YouTube Music içe aktarma uygulamanın YouTube hesabını kullanır. Giriş yap, sonra çalma listelerini seç.</string>
     <string name="account_import_reading_count">(%2$d içinden %1$d)</string>
     <string name="account_import_stop">Durdur</string>

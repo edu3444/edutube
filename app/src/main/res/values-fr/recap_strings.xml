@@ -117,7 +117,7 @@
 
     <!-- Recap story -->
     <string name="rc_story_hey">salut, %1$s !</string>
-    <string name="rc_story_journey_started">%1$s, vous avez commencé votre aventure sur Mochy le</string>
+    <string name="rc_story_journey_started">%1$s, vous avez commencé votre aventure sur EduTube le</string>
     <string name="rc_story_journey_listening">et vous avez écouté de la musique pendant un total de</string>
     <string name="rc_story_journey_bye">salut, partenaires !</string>
     <string name="rc_story_month_is">%1$s est à</string>
@@ -197,7 +197,7 @@
     <string name="rc_new_export_saved">Enregistré dans la galerie</string>
     <string name="rc_new_export_failed">Impossible de générer ce média. Réessayez dans un instant.</string>
     <string name="rc_new_export_cancel">Annuler</string>
-    <string name="rc_new_share_chooser">Partager votre récap Mochy</string>
+    <string name="rc_new_share_chooser">Partager votre récap EduTube</string>
 
     <!-- Yearly Rewrap story -->
     <string name="rw_brand_name">Rewrap</string>

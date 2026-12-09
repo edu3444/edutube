@@ -65,9 +65,9 @@
     <string name="stage_output_hdmi">TV ou HDMI</string>
     <string name="stage_kind_headphones">Casque</string>
     <string name="stage_kind_speaker">Haut-parleur</string>
-    <string name="stage_output_guessed">Mochy a deviné cela d\'après l\'appareil. Erreur ? Choisissez le bon.</string>
+    <string name="stage_output_guessed">EduTube a deviné cela d\'après l\'appareil. Erreur ? Choisissez le bon.</string>
     <string name="stage_output_set">Vous avez choisi cela pour cet appareil.</string>
-    <string name="stage_output_reset">Laisser Mochy deviner</string>
+    <string name="stage_output_reset">Laisser EduTube deviner</string>
     <string name="stage_on_speakers">Sur haut-parleurs</string>
     <string name="stage_speakers_off">Désactivé</string>
     <string name="stage_speakers_stereo">Stéréo simple</string>

@@ -29,7 +29,7 @@
     <string name="profiles_cancel">Cancelar</string>
     <string name="profiles_delete_title">Excluir %1$s?</string>
     <string name="profiles_delete_body">A biblioteca, o histórico, as configurações, os logins e os downloads desse perfil serão excluídos deste celular. Não é possível desfazer.</string>
-    <string name="profiles_delete_last_body">Este é o último perfil. Tudo será excluído e o Mochy será iniciado como se fosse novo. Não é possível desfazer.</string>
+    <string name="profiles_delete_last_body">Este é o último perfil. Tudo será excluído e o EduTube será iniciado como se fosse novo. Não é possível desfazer.</string>
     <string name="profiles_delete_passcode">Digite o código de acesso do perfil para excluí-lo</string>
     <string name="profiles_delete_confirm">Excluir</string>
     <string name="profiles_set_passcode">Criar código de acesso</string>

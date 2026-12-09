@@ -20,8 +20,8 @@
     <string name="ps_device_up_to_khz">jusqu\'à %1$d kHz</string>
     <string name="ps_device_passthrough_on">passthrough activé</string>
     <string name="ps_device_playing">en lecture</string>
-    <string name="ps_device_link_play_there">Mochy · appuyez pour y lire</string>
-    <string name="ps_device_link_playing_there">Mochy · lecture sur cet appareil</string>
+    <string name="ps_device_link_play_there">EduTube · appuyez pour y lire</string>
+    <string name="ps_device_link_playing_there">EduTube · lecture sur cet appareil</string>
     <string name="ps_offset_title">Décalage des paroles</string>
     <string name="ps_offset_listening">écoute… %1$d%%</string>
     <string name="ps_offset_matching">synchronisation…</string>
@@ -202,7 +202,7 @@
     <string name="ps_action_download">Télécharger</string>
     <string name="ps_action_add_to_playlist">Ajouter à une playlist</string>
     <string name="ps_extras_screen_can_sleep">L\'écran peut à nouveau se mettre en veille</string>
-    <string name="ps_extras_screen_stays_on">L\'écran reste allumé tant que Mochy est ouvert</string>
+    <string name="ps_extras_screen_stays_on">L\'écran reste allumé tant que EduTube est ouvert</string>
     <string name="ps_extras_download_removed">Téléchargement supprimé</string>
     <string name="ps_extras_download_stopped">Téléchargement arrêté</string>
     <string name="ps_extras_downloading">Téléchargement de « %1$s »</string>

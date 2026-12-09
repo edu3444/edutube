@@ -2,9 +2,9 @@
 <resources>
     <!-- vivo's music card (OriginOS lock screen and Atomic Island): what its lists say when there's nothing in them -->
     <string name="origin_card_queue_empty">File d\'attente vide</string>
-    <string name="origin_card_queue_empty_hint">Lancez un titre dans Mochy</string>
+    <string name="origin_card_queue_empty_hint">Lancez un titre dans EduTube</string>
     <string name="origin_card_liked_empty">Aucun titre favori</string>
-    <string name="origin_card_liked_empty_hint">Les titres que vous aimez dans Mochy apparaissent ici</string>
+    <string name="origin_card_liked_empty_hint">Les titres que vous aimez dans EduTube apparaissent ici</string>
     <string name="origin_card_local_empty">Aucun téléchargement</string>
-    <string name="origin_card_local_empty_hint">Les titres que vous téléchargez dans Mochy apparaissent ici</string>
+    <string name="origin_card_local_empty_hint">Les titres que vous téléchargez dans EduTube apparaissent ici</string>
 </resources>

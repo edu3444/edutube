@@ -48,7 +48,7 @@
     <string name="song_edit_year">Année</string>
     <string name="song_edit_year_hint">Année de sortie</string>
     <string name="song_edit_video">Vidéo</string>
-    <string name="song_edit_video_auto">Trouvée par Mochy</string>
+    <string name="song_edit_video_auto">Trouvée par EduTube</string>
     <string name="song_edit_video_picked">Choisie par vous</string>
     <string name="song_edit_video_none">Aucune vidéo</string>
     <string name="song_edit_saving">Enregistrement…</string>
@@ -63,7 +63,7 @@
     <string name="video_pick_title">Choisir la vidéo</string>
     <string name="video_pick_subtitle">Mauvaise vidéo ? Ou aucune ?</string>
     <string name="video_pick_search">Rechercher des vidéos YouTube</string>
-    <string name="video_pick_auto">Laisser Mochy la trouver</string>
+    <string name="video_pick_auto">Laisser EduTube la trouver</string>
     <string name="video_pick_auto_desc">Le clip officiel, lorsqu\'il en existe un</string>
     <string name="video_pick_none">Aucune vidéo</string>
     <string name="video_pick_none_desc">Ce titre n\'affiche que sa pochette</string>

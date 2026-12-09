@@ -40,7 +40,7 @@
     <string name="settings_albums_from_likes">Album từ bài hát đã thích</string>
     <string name="proxy_status_off">Tắt</string>
     <string name="proxy_status_on">Bật, qua %1$s</string>
-    <string name="proxy_intro">Gửi lưu lượng YouTube của Mochy qua một máy chủ khác. Hữu ích khi YouTube bị chặn trên mạng của bạn, hoặc khi YouTube Music chưa có ở nơi bạn sống.</string>
+    <string name="proxy_intro">Gửi lưu lượng YouTube của EduTube qua một máy chủ khác. Hữu ích khi YouTube bị chặn trên mạng của bạn, hoặc khi YouTube Music chưa có ở nơi bạn sống.</string>
     <string name="proxy_use">Dùng proxy</string>
     <string name="proxy_use_needs_address">Hãy thêm địa chỉ proxy trước</string>
     <string name="proxy_address">Địa chỉ</string>
@@ -74,9 +74,9 @@
     <string name="customise_reset">Đặt lại mặc định</string>
     <string name="customise_cover_rounding">Bo góc\nảnh bìa</string>
     <string name="customise_icons">Biểu tượng</string>
-    <string name="customise_icons_caption">Màn hình chính có thể mất vài giây để hiện biểu tượng mới. Mở Mochy từ đó cũng sẽ bắt đầu với biểu tượng ấy.</string>
-    <string name="app_icon_family_outline">Mochy viền</string>
-    <string name="app_icon_family_anime">Mochy anime</string>
+    <string name="customise_icons_caption">Màn hình chính có thể mất vài giây để hiện biểu tượng mới. Mở EduTube từ đó cũng sẽ bắt đầu với biểu tượng ấy.</string>
+    <string name="app_icon_family_outline">EduTube viền</string>
+    <string name="app_icon_family_anime">EduTube anime</string>
     <string name="app_icon_default">Mặc định</string>
     <string name="app_icon_white">Trắng</string>
     <string name="app_icon_black">Đen</string>
@@ -85,9 +85,9 @@
     <string name="app_icon_outline_white">Trắng</string>
     <string name="app_icon_outline_black">Đen</string>
     <string name="app_icon_outline_transparent">Trong suốt</string>
-    <string name="app_icon_anime_white">Mochy trắng</string>
-    <string name="app_icon_anime_dark">Mochy tối</string>
-    <string name="app_icon_anime_transparent">Mochy trong suốt</string>
+    <string name="app_icon_anime_white">EduTube trắng</string>
+    <string name="app_icon_anime_dark">EduTube tối</string>
+    <string name="app_icon_anime_transparent">EduTube trong suốt</string>
     <string name="customise_icons_show_all">Hiện tất cả biểu tượng</string>
     <string name="customise_icons_show_less">Hiện ít biểu tượng hơn</string>
     <string name="app_icon_customize">Tùy chỉnh</string>

@@ -30,7 +30,7 @@
     <string name="spotify_canvas_row_off">Desactivado</string>
     <string name="spotify_canvas_subtitle">Videos de artistas detrás de tus canciones</string>
     <string name="spotify_canvas_what_title">¿Qué es esto?</string>
-    <string name="spotify_canvas_what">Spotify Canvas es el video corto en bucle que los artistas ponen en sus canciones. Inicia sesión en Spotify y Mochy también lo buscará allí. Las canciones sin Canvas conservan su portada.</string>
+    <string name="spotify_canvas_what">Spotify Canvas es el video corto en bucle que los artistas ponen en sus canciones. Inicia sesión en Spotify y EduTube también lo buscará allí. Las canciones sin Canvas conservan su portada.</string>
     <string name="spotify_canvas_use">Usar Spotify Canvas</string>
     <string name="spotify_canvas_use_desc">Buscar también Canvas en Spotify</string>
     <string name="spotify_canvas_account">Cuenta</string>
@@ -125,9 +125,9 @@
     <string name="customise_cover_rounding">Bordes de\nportada</string>
     <string name="customise_icons">Íconos</string>
     <string name="customise_icons_caption">Tu pantalla de inicio puede tardar unos segundos en mostrar el nuevo ícono.</string>
-    <string name="app_icon_family_mark">Mochy</string>
-    <string name="app_icon_family_outline">Mochy contorno</string>
-    <string name="app_icon_family_anime">Anime Mochy</string>
+    <string name="app_icon_family_mark">EduTube</string>
+    <string name="app_icon_family_outline">EduTube contorno</string>
+    <string name="app_icon_family_anime">Anime EduTube</string>
     <string name="app_icon_default">Predeterminado</string>
     <string name="app_icon_white">Blanco</string>
     <string name="app_icon_black">Negro</string>
@@ -138,10 +138,10 @@
     <string name="app_icon_outline_black">Negro</string>
     <string name="app_icon_outline_material">Material You</string>
     <string name="app_icon_outline_transparent">Transparente</string>
-    <string name="app_icon_anime_white">Mochy blanco</string>
-    <string name="app_icon_anime_dark">Mochy oscuro</string>
-    <string name="app_icon_anime_material">Mochy Material You</string>
-    <string name="app_icon_anime_transparent">Mochy transparente</string>
+    <string name="app_icon_anime_white">EduTube blanco</string>
+    <string name="app_icon_anime_dark">EduTube oscuro</string>
+    <string name="app_icon_anime_material">EduTube Material You</string>
+    <string name="app_icon_anime_transparent">EduTube transparente</string>
     <string name="customise_icons_show_all">Mostrar todos los íconos</string>
     <string name="customise_icons_show_less">Mostrar menos íconos</string>
     <string name="app_icon_customize">Personalizar</string>

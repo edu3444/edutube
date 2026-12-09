@@ -12,7 +12,7 @@
     <string name="onb_selected">Sélectionné</string>
 
     <!-- welcome -->
-    <string name="onb_welcome_title">Bienvenue sur\nmochy !</string>
+    <string name="onb_welcome_title">Bienvenue sur\nEduTube !</string>
     <string name="onb_welcome_subtitle">Une autre façon d\'écouter et de\nposséder votre musique.</string>
 
     <!-- photo cropper -->
@@ -28,16 +28,16 @@
     <string name="onb_import">Importer</string>
     <string name="onb_import_desc">importer de la musique, des playlists et des albums depuis des services compatibles comme Apple Music, Spotify, Tidal et YouTube Music</string>
     <string name="onb_import_backup_title">Importer depuis une sauvegarde</string>
-    <string name="onb_import_backup_desc">si vous avez déjà une sauvegarde Mochy</string>
+    <string name="onb_import_backup_desc">si vous avez déjà une sauvegarde EduTube</string>
 
     <!-- restoring previous data -->
     <string name="onb_all_set">Tout est prêt !</string>
     <string name="onb_bringing_over">Transfert de votre musique</string>
-    <string name="onb_restart_once">Mochy redémarre une fois pour terminer. À tout de suite !</string>
+    <string name="onb_restart_once">EduTube redémarre une fois pour terminer. À tout de suite !</string>
     <string name="onb_restore_counts">%1$s, %2$s et %3$s depuis votre ancienne application.</string>
     <string name="onb_reading_export">Lecture de votre export…</string>
     <string name="onb_restarting">Redémarrage…</string>
-    <string name="onb_restore_progress">%1$d%% · gardez Mochy ouvert, l\'application redémarrera d\'elle-même une fois terminé</string>
+    <string name="onb_restore_progress">%1$d%% · gardez EduTube ouvert, l\'application redémarrera d\'elle-même une fois terminé</string>
     <plurals name="onb_songs">
         <item quantity="one">%1$,d titre</item>
         <item quantity="other">%1$,d titres</item>
@@ -95,21 +95,21 @@
 
     <!-- sync options -->
     <string name="onb_sync_title">Synchroniser également ?</string>
-    <string name="onb_sync_subtitle">YouTube Music peut rester synchronisé avec Mochy : vos playlists, vos « J\'aime » et votre historique, dans les deux sens.</string>
+    <string name="onb_sync_subtitle">YouTube Music peut rester synchronisé avec EduTube : vos playlists, vos « J\'aime » et votre historique, dans les deux sens.</string>
     <string name="onb_import_and_sync">Importer &amp; synchroniser</string>
     <string name="onb_just_import">Importer uniquement</string>
     <string name="onb_sync_launch_title">Synchroniser la bibliothèque au lancement</string>
-    <string name="onb_sync_launch_desc">Vos « J\'aime », votre bibliothèque et les playlists choisies, à chaque ouverture de Mochy</string>
+    <string name="onb_sync_launch_desc">Vos « J\'aime », votre bibliothèque et les playlists choisies, à chaque ouverture de EduTube</string>
     <string name="onb_sync_new_playlists_title">Envoyer les nouvelles playlists sur YouTube</string>
     <string name="onb_sync_new_playlists_desc">Les playlists créées ici sont aussi créées sur YouTube</string>
     <string name="onb_sync_push_plays_title">Envoyer les lectures vers l\'historique YouTube</string>
     <string name="onb_sync_push_plays_desc">Ce que vous écoutez ici apparaît dans votre historique YouTube</string>
     <string name="onb_sync_bring_history_title">Importer l\'historique YouTube ici</string>
-    <string name="onb_sync_bring_history_desc">Les écoutes depuis vos autres appareils rejoignent l\'historique de Mochy</string>
+    <string name="onb_sync_bring_history_desc">Les écoutes depuis vos autres appareils rejoignent l\'historique de EduTube</string>
 
     <!-- profile -->
     <string name="onb_profile_title">Créons votre profil !</string>
-    <string name="onb_never_store">Mochy ne stockera jamais vos données en ligne !</string>
+    <string name="onb_never_store">EduTube ne stockera jamais vos données en ligne !</string>
     <string name="onb_username_prompt">quel est votre nom d\'utilisateur ?</string>
     <string name="onb_username_hint">nom d\'utilisateur</string>
     <string name="onb_set_photo">Ajoutez une photo de profil ici !</string>
@@ -121,7 +121,7 @@
 
     <!-- hello / done -->
     <string name="onb_hello">Bonjour !</string>
-    <string name="onb_welcome_to_mochy">bienvenue sur mochy !</string>
+    <string name="onb_welcome_to_mochy">bienvenue sur EduTube !</string>
     <string name="onb_all_good">Vous voilà prêt</string>
 
     <!-- blur warning -->
@@ -151,9 +151,9 @@
 
     <!-- new or returning -->
     <string name="onb_before_title">Avant cela…</string>
-    <string name="onb_new_title">Je découvre Mochy</string>
+    <string name="onb_new_title">Je découvre EduTube</string>
     <string name="onb_new_desc">Nous allons vous guider lors de la configuration et vous présenter les fonctionnalités à connaître.</string>
-    <string name="onb_old_title">J\'ai déjà utilisé Mochy</string>
+    <string name="onb_old_title">J\'ai déjà utilisé EduTube</string>
     <string name="onb_old_desc">Connectez-vous au cloud de votre sauvegarde ou récupérez vos données depuis un fichier sur ce téléphone.</string>
 
     <!-- welcome back -->
@@ -161,20 +161,20 @@
     <string name="onb_welcome_back_subtitle">Reprenez via</string>
     <string name="onb_log_in_to">Se connecter à</string>
     <string name="onb_import_local_title">Importer en local</string>
-    <string name="onb_import_local_desc">Un export ou une sauvegarde Mochy (.zip), ou une playlist .csv</string>
+    <string name="onb_import_local_desc">Un export ou une sauvegarde EduTube (.zip), ou une playlist .csv</string>
     <string name="onb_cloud_in_browser">Terminez la connexion à %1$s dans votre navigateur, puis revenez ici.</string>
     <string name="onb_cloud_unavailable">Cette version ne peut pas se connecter à %1$s.</string>
-    <string name="onb_not_a_backup">Ce fichier n\'est ni une sauvegarde Mochy ni une playlist .csv.</string>
+    <string name="onb_not_a_backup">Ce fichier n\'est ni une sauvegarde EduTube ni une playlist .csv.</string>
 
     <!-- importing music, for someone new -->
     <string name="onb_import_music_subtitle">depuis d\'autres plateformes</string>
     <string name="onb_import_csv_title">Importer depuis un .csv</string>
-    <string name="onb_import_csv_desc">Un fichier de playlist provenant de TuneMyMusic, Exportify ou Mochy</string>
+    <string name="onb_import_csv_desc">Un fichier de playlist provenant de TuneMyMusic, Exportify ou EduTube</string>
 
     <!-- essential modulepack -->
     <string name="onb_pack_title">Choisissons un pack de modules essentiel</string>
-    <string name="onb_pack_body">Si vous souhaitez écouter en streaming en ligne, un pack de modules peut apporter son propre moteur de streaming, sa recherche et tout un tas de fonctionnalités. À l\'étape suivante, nous vous montrerons uniquement les packs de modules essentiels au streaming en ligne. Vous pouvez passer cette étape et en installer un à tout moment depuis la boutique de modules. Tant qu\'aucun pack essentiel n\'est installé, Mochy fonctionne déjà pleinement comme lecteur local hors ligne.</string>
-    <string name="onb_pack_note">Les packs de modules proviennent de tiers : toute demande de retrait doit donc être adressée à leurs propriétaires. Mochy se contente de leur offrir un environnement d\'exécution.</string>
+    <string name="onb_pack_body">Si vous souhaitez écouter en streaming en ligne, un pack de modules peut apporter son propre moteur de streaming, sa recherche et tout un tas de fonctionnalités. À l\'étape suivante, nous vous montrerons uniquement les packs de modules essentiels au streaming en ligne. Vous pouvez passer cette étape et en installer un à tout moment depuis la boutique de modules. Tant qu\'aucun pack essentiel n\'est installé, EduTube fonctionne déjà pleinement comme lecteur local hors ligne.</string>
+    <string name="onb_pack_note">Les packs de modules proviennent de tiers : toute demande de retrait doit donc être adressée à leurs propriétaires. EduTube se contente de leur offrir un environnement d\'exécution.</string>
     <string name="onb_pack_skip">non merci, je reste hors ligne</string>
     <string name="essentials_title">Essentiels</string>
     <string name="essentials_subtitle">Pour l\'instant, vous ne pouvez en choisir qu\'un</string>
@@ -186,16 +186,16 @@
     <string name="essentials_installing">Installation…</string>
     <string name="essentials_installed">Installé</string>
     <string name="essentials_preinstalled">Préinstallé</string>
-    <string name="essentials_preinstalled_note">Fourni avec Mochy. Vous pouvez le désactiver à tout moment dans Paramètres → Modules.</string>
+    <string name="essentials_preinstalled_note">Fourni avec EduTube. Vous pouvez le désactiver à tout moment dans Paramètres → Modules.</string>
     <string name="essentials_install_changed">Le fichier de ce pack a changé depuis son approbation ; il n\'a donc pas été installé.</string>
     <string name="essentials_install_broken">Impossible d\'installer ce pack. Réessayez dans un moment.</string>
     <string name="essentials_install_offline">Impossible de télécharger ce pack. Vérifiez votre connexion et réessayez.</string>
-    <string name="essentials_install_not_signed">Ce pack n\'est pas signé pour cette version de Mochy.</string>
+    <string name="essentials_install_not_signed">Ce pack n\'est pas signé pour cette version de EduTube.</string>
     <string name="essentials_install_no_release">Ce pack n\'a pas encore de version à installer.</string>
 
     <!-- tutorial -->
     <string name="tutorial_title">Tutoriel</string>
-    <string name="tutorial_subtitle">Les bases pour utiliser Mochy</string>
+    <string name="tutorial_subtitle">Les bases pour utiliser EduTube</string>
     <string name="tutorial_step">%1$d/%2$d · %3$s</string>
     <string name="tutorial_editor_label">éditeur du lecteur</string>
     <string name="tutorial_gesture_label">gestes du lecteur</string>
@@ -208,12 +208,12 @@
     <string name="tutorial_gestures_done">La pochette passe les titres, la carte bascule entre les paroles et la suite.</string>
     <string name="tutorial_open_pill">Appuyez sur le mini-lecteur en bas</string>
     <string name="tutorial_swipe_down">Ceci est un panneau. Balayez vers le bas pour le fermer</string>
-    <string name="tutorial_sheet_done">Tout ce qui glisse vers le haut dans Mochy est un panneau, et se ferme de la même façon.</string>
+    <string name="tutorial_sheet_done">Tout ce qui glisse vers le haut dans EduTube est un panneau, et se ferme de la même façon.</string>
     <string name="tutorial_finish">Terminer</string>
     <string name="tutorial_skip">Passer le tutoriel</string>
     <string name="tutorial_song_one">Après-midi bleu</string>
     <string name="tutorial_song_two">Pause café</string>
-    <string name="tutorial_artist">Mochy</string>
+    <string name="tutorial_artist">EduTube</string>
     <string name="tutorial_lyric">et toute la ville fredonne en chœur</string>
     <string name="tutorial_slide_card">Faites glisser la carte du bas vers le haut ou le bas pour changer</string>
     <string name="tutorial_swipe_up_lyrics">Balayez vers le haut sur les commandes pour ouvrir les paroles</string>

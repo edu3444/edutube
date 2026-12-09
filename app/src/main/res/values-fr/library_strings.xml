@@ -48,7 +48,7 @@
     <string name="lib_manage_imports_pill">Gérer les importations</string>
     <string name="lib_manage_local_pill">Gérer les fichiers locaux</string>
     <string name="lib_local_or">Ou</string>
-    <string name="lib_local_let_read">Autorisez Mochy à lire votre stockage pour trouver tous vos titres</string>
+    <string name="lib_local_let_read">Autorisez EduTube à lire votre stockage pour trouver tous vos titres</string>
     <string name="lib_local_import_here">Importez votre musique locale ici</string>
     <string name="lib_local_imported_from_local">Importés en local</string>
 
@@ -62,7 +62,7 @@
     <string name="lib_import_still_running">Une importation est encore en cours. Réessayez une fois terminée.</string>
 
     <!-- Importation locale -->
-    <string name="lib_local_no_access">Mochy ne peut pas voir votre musique sans autorisation d\'accès</string>
+    <string name="lib_local_no_access">EduTube ne peut pas voir votre musique sans autorisation d\'accès</string>
     <string name="lib_local_no_new_songs">Aucun nouveau titre dans vos dossiers musicaux</string>
     <plurals name="lib_local_repaired">
         <item quantity="one">Nom, paroles ou pochette corrigés pour %1$d titre</item>

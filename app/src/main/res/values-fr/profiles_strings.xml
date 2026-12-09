@@ -41,7 +41,7 @@
 
     <string name="profiles_delete_title">Supprimer %1$s ?</string>
     <string name="profiles_delete_body">Sa bibliothèque, son historique, ses paramètres, ses connexions et ses téléchargements sont supprimés de ce téléphone. Cette action est irréversible.</string>
-    <string name="profiles_delete_last_body">C\'est le dernier profil. Tout est supprimé et Mochy repart de zéro avec la configuration. Cette action est irréversible.</string>
+    <string name="profiles_delete_last_body">C\'est le dernier profil. Tout est supprimé et EduTube repart de zéro avec la configuration. Cette action est irréversible.</string>
     <string name="profiles_delete_passcode">Saisissez son code d\'accès pour supprimer</string>
     <string name="profiles_delete_confirm">Supprimer</string>
 

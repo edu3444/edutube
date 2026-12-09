@@ -199,7 +199,7 @@
     <string name="ps_action_download">Baixar</string>
     <string name="ps_action_add_to_playlist">Adicionar à playlist</string>
     <string name="ps_extras_screen_can_sleep">A tela pode voltar a desligar automaticamente</string>
-    <string name="ps_extras_screen_stays_on">A tela permanece ligada enquanto o Mochy estiver aberto</string>
+    <string name="ps_extras_screen_stays_on">A tela permanece ligada enquanto o EduTube estiver aberto</string>
     <string name="ps_extras_download_removed">Download removido</string>
     <string name="ps_extras_download_stopped">Download interrompido</string>
     <string name="ps_extras_downloading">Baixando \"%1$s\"</string>
@@ -341,8 +341,8 @@ de fim</string>
         <item quantity="one">%1$d linha selecionada</item>
         <item quantity="other">%1$d linhas selecionadas</item>
     </plurals>
-    <string name="ps_device_link_play_there">Mochy · toque para reproduzir lá</string>
-    <string name="ps_device_link_playing_there">Mochy · reproduzindo lá agora</string>
+    <string name="ps_device_link_play_there">EduTube · toque para reproduzir lá</string>
+    <string name="ps_device_link_playing_there">EduTube · reproduzindo lá agora</string>
     <string name="ps_remote_stream_from">Reproduzindo em %1$s a partir de %2$s</string>
     <string name="settings_reading_in_hangul">Pronúncia em hangul (japonês, chinês)</string>
     <string name="ps_translate_engine">Mecanismo de tradução</string>

@@ -29,6 +29,6 @@
     <string name="bedside_lock_screen">Afficher sur l\'écran de verrouillage</string>
     <string name="bedside_lock_screen_caption">Verrouillez le téléphone avec ceci ouvert et il restera affiché au réveil de l\'écran</string>
     <string name="bedside_lock_blocked">Votre téléphone bloque ceci</string>
-    <string name="bedside_lock_blocked_caption">Appuyez pour activer « Afficher sur l\'écran de verrouillage » pour Mochy</string>
+    <string name="bedside_lock_blocked_caption">Appuyez pour activer « Afficher sur l\'écran de verrouillage » pour EduTube</string>
     <string name="bedside_lock_blocked_tag">CORRIGER</string>
 </resources>

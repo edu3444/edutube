@@ -60,7 +60,7 @@
     <string name="fx_curve_steep">Prononcée</string>
     <string name="fx_curve">Courbe</string>
     <string name="fx_volume_limit">Limite de volume</string>
-    <string name="fx_volume_note">Façonne le volume propre à Mochy (le curseur du lecteur, les fondus et l\'atténuation). La limite plafonne le niveau sonore maximal de l\'application.</string>
+    <string name="fx_volume_note">Façonne le volume propre à EduTube (le curseur du lecteur, les fondus et l\'atténuation). La limite plafonne le niveau sonore maximal de l\'application.</string>
 
     <string name="fx_reverb_title">Réverbération</string>
     <string name="fx_reverb_room">Pièce</string>

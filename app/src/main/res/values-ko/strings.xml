@@ -318,7 +318,7 @@
     <string name="use_login_for_browse">로그인한 계정으로 콘텐츠 탐색</string>
     <string name="use_login_for_browse_desc">표시되는 콘텐츠에 영향을 끼칠 수 있으며, 예를 들어 Premium 계정으로 로그인했다면 Premium 한정 앨범이 표시됩니다</string>
     <string name="disable_screenshot">스크린샷에 표시하지 않기</string>
-    <string name="disable_screenshot_desc">Mochy의 스크린샷과 화면 녹화가 검게 나오고, 최근 앱 목록의 미리보기도 숨겨집니다.</string>
+    <string name="disable_screenshot_desc">EduTube의 스크린샷과 화면 녹화가 검게 나오고, 최근 앱 목록의 미리보기도 숨겨집니다.</string>
     <string name="enable_lrclib">LrcLib 가사 제공자 활성화</string>
     <string name="enable_kugou">KuGou 가사 제공자 활성화</string>
     <string name="hide_explicit">선정적인 내용 숨기기</string>
@@ -330,7 +330,7 @@
     <string name="backup_create_failed">백업을 생성할 수 없습니다</string>
     <string name="restore_failed">백업을 복구하지 못했습니다</string>
     <string name="discord_integration">Discord 통합</string>
-    <string name="discord_information">Mochy는 KizzyRPC 라이브러리를 사용하여 Discord 계정의 상태를 설정합니다. 여기에는 Discord Gateway 연결을 사용하는 것이 포함되며, 이는 Discord의 TOS 위반으로 간주될 수 있습니다. 그러나 이러한 이유로 사용자 계정이 정지된 사례는 알려진 바가 없습니다. 사용에 따른 책임은 본인에게 있습니다.\nMochy는 토큰만 추출하며 그 밖의 모든 내용은 로컬에 저장됩니다.</string>
+    <string name="discord_information">EduTube는 KizzyRPC 라이브러리를 사용하여 Discord 계정의 상태를 설정합니다. 여기에는 Discord Gateway 연결을 사용하는 것이 포함되며, 이는 Discord의 TOS 위반으로 간주될 수 있습니다. 그러나 이러한 이유로 사용자 계정이 정지된 사례는 알려진 바가 없습니다. 사용에 따른 책임은 본인에게 있습니다.\nEduTube는 토큰만 추출하며 그 밖의 모든 내용은 로컬에 저장됩니다.</string>
     <string name="dismiss">닫기</string>
     <string name="options">옵션</string>
     <string name="preview">미리보기</string>

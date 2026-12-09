@@ -30,7 +30,7 @@
     <string name="spotify_canvas_row_off">Desativado</string>
     <string name="spotify_canvas_subtitle">Vídeos dos artistas ao fundo das suas músicas</string>
     <string name="spotify_canvas_what_title">O que é isso?</string>
-    <string name="spotify_canvas_what">O Spotify Canvas é um vídeo curto em loop que os artistas adicionam às músicas. Entre no Spotify e o Mochy também poderá procurá-lo lá, na posição definida para o Spotify em Ordem do Canvas. Músicas sem Canvas continuam exibindo a própria capa.</string>
+    <string name="spotify_canvas_what">O Spotify Canvas é um vídeo curto em loop que os artistas adicionam às músicas. Entre no Spotify e o EduTube também poderá procurá-lo lá, na posição definida para o Spotify em Ordem do Canvas. Músicas sem Canvas continuam exibindo a própria capa.</string>
     <string name="spotify_canvas_use">Usar Spotify Canvas</string>
     <string name="spotify_canvas_use_desc">Procurar Canvas também no Spotify</string>
     <string name="spotify_canvas_account">Conta</string>
@@ -38,7 +38,7 @@
     <string name="spotify_canvas_signed_out">Não conectado</string>
     <string name="spotify_canvas_sign_in">Entrar no Spotify</string>
     <string name="spotify_canvas_sign_out">Sair</string>
-    <string name="spotify_canvas_note">Seu login permanece no Mochy neste celular, e a importação do Spotify usa a mesma sessão. O Spotify não permite oficialmente esse uso, então utilize por sua conta e risco.</string>
+    <string name="spotify_canvas_note">Seu login permanece no EduTube neste celular, e a importação do Spotify usa a mesma sessão. O Spotify não permite oficialmente esse uso, então utilize por sua conta e risco.</string>
     <string name="appearance_global">Aparência geral</string>
     <string name="appearance_blur">Desfoque</string>
     <string name="appearance_blur_desc">Desfoque de vidro no reprodutor e na navegação</string>
@@ -59,7 +59,7 @@
     <string name="settings_albums_from_likes">Álbuns das músicas curtidas</string>
     <string name="proxy_status_off">Desativado</string>
     <string name="proxy_status_on">Ativado, por %1$s</string>
-    <string name="proxy_intro">Encaminha o tráfego do YouTube do Mochy por outro servidor. Isso ajuda quando o YouTube bloqueia sua rede ou quando o YouTube Music não está disponível onde você mora.</string>
+    <string name="proxy_intro">Encaminha o tráfego do YouTube do EduTube por outro servidor. Isso ajuda quando o YouTube bloqueia sua rede ou quando o YouTube Music não está disponível onde você mora.</string>
     <string name="proxy_use">Usar proxy</string>
     <string name="proxy_use_needs_address">Adicione primeiro o endereço do proxy</string>
     <string name="proxy_address">Endereço</string>
@@ -125,10 +125,10 @@
     <string name="customise_cover_rounding">Arredondamento
 da capa</string>
     <string name="customise_icons">Ícones</string>
-    <string name="customise_icons_caption">A tela inicial pode levar alguns segundos para exibir o novo ícone. Abrir o Mochy por ele também fará com que o aplicativo inicie com esse ícone.</string>
-    <string name="app_icon_family_mark">Mochy</string>
-    <string name="app_icon_family_outline">Mochy contornado</string>
-    <string name="app_icon_family_anime">Mochy anime</string>
+    <string name="customise_icons_caption">A tela inicial pode levar alguns segundos para exibir o novo ícone. Abrir o EduTube por ele também fará com que o aplicativo inicie com esse ícone.</string>
+    <string name="app_icon_family_mark">EduTube</string>
+    <string name="app_icon_family_outline">EduTube contornado</string>
+    <string name="app_icon_family_anime">EduTube anime</string>
     <string name="app_icon_default">Padrão</string>
     <string name="app_icon_white">Branco</string>
     <string name="app_icon_black">Preto</string>
@@ -139,10 +139,10 @@ da capa</string>
     <string name="app_icon_outline_black">Preto</string>
     <string name="app_icon_outline_material">Material U</string>
     <string name="app_icon_outline_transparent">Transparente</string>
-    <string name="app_icon_anime_white">Mochy branco</string>
-    <string name="app_icon_anime_dark">Mochy escuro</string>
-    <string name="app_icon_anime_material">Mochy Material U</string>
-    <string name="app_icon_anime_transparent">Mochy transparente</string>
+    <string name="app_icon_anime_white">EduTube branco</string>
+    <string name="app_icon_anime_dark">EduTube escuro</string>
+    <string name="app_icon_anime_material">EduTube Material U</string>
+    <string name="app_icon_anime_transparent">EduTube transparente</string>
     <string name="customise_icons_show_all">Mostrar todos os ícones</string>
     <string name="customise_icons_show_less">Mostrar menos ícones</string>
     <string name="app_icon_customize">Personalizar</string>
@@ -206,7 +206,7 @@ das letras</string>
     <string name="settings_up_next_from">Próximas da playlist</string>
     <string name="settings_notification_lyrics">Letra na notificação</string>
     <string name="settings_island_lyrics">Letra na ilha</string>
-    <string name="settings_island_lyrics_permission">Ative as atualizações em tempo real do Mochy para mostrar a letra na ilha</string>
+    <string name="settings_island_lyrics_permission">Ative as atualizações em tempo real do EduTube para mostrar a letra na ilha</string>
     <string name="island_lyrics_channel">Letra na ilha</string>
     <string name="island_lyrics_song">%1$s · %2$s</string>
     <string name="settings_section_recommendations">Recomendações</string>

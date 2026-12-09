@@ -18,7 +18,7 @@
     <string name="import_sync_sync_desc_connected">Cuenta de YouTube conectada: listas, me gusta e historial</string>
     <string name="import_sync_tunemymusic_title">TuneMyMusic CSV</string>
     <string name="import_sync_backup_title">Copia de seguridad</string>
-    <string name="import_sync_export_csv_title">Exportar a Mochy CSV</string>
+    <string name="import_sync_export_csv_title">Exportar a EduTube CSV</string>
     <string name="import_sync_exporting">Exportando…</string>
     <string name="import_sync_btn_ok">Aceptar</string>
     <!-- Pantalla de sincronización de YouTube -->
@@ -41,7 +41,7 @@
     <string name="yt_sync_dialog_sign_out_body">Todo lo que ya esté en tu biblioteca se conservará. La sincronización se detendrá hasta que inicies sesión de nuevo.</string>
     <string name="yt_sync_dialog_upload_title">¿Subir listas locales a YouTube?</string>
     <string name="yt_sync_dialog_upload_create">Crear</string>
-    <string name="yt_sync_dialog_upload_body">Cada lista existente únicamente en Mochy obtendrá una copia privada en tu cuenta de YouTube.</string>
+    <string name="yt_sync_dialog_upload_body">Cada lista existente únicamente en EduTube obtendrá una copia privada en tu cuenta de YouTube.</string>
     <string name="yt_sync_cancel">Cancelar</string>
     <!-- Iniciar sesión en YouTube -->
     <string name="yt_login_title">Iniciar sesión en YouTube</string>
@@ -61,15 +61,15 @@
     <string name="import_providers_signin_header">Iniciar sesión y elegir</string>
     <string name="import_providers_link_header">O pega un enlace público</string>
     <string name="import_providers_file_header">Desde un archivo</string>
-    <string name="import_mochy_backup_title">Copia de seguridad de Mochy</string>
+    <string name="import_mochy_backup_title">Copia de seguridad de EduTube</string>
     <string name="import_providers_other_header">Otros servicios</string>
     <string name="import_other_services_title">Amazon Music, SoundCloud, Pandora…</string>
     <!-- Importación por cuenta -->
     <string name="account_resync_looking">Buscando nuevas canciones en %1$s…</string>
     <string name="account_resync_missing"> No se pudo encontrar %1$s allí.</string>
     <string name="account_import_signin_title">Iniciar sesión en %1$s</string>
-    <string name="account_import_resync_subtitle">Página oficial de %1$s. Mochy solo lee la lista que estás resincronizando</string>
-    <string name="account_import_signin_subtitle">Página oficial de %1$s. Mochy solo lee tus listas de reproducción</string>
+    <string name="account_import_resync_subtitle">Página oficial de %1$s. EduTube solo lee la lista que estás resincronizando</string>
+    <string name="account_import_signin_subtitle">Página oficial de %1$s. EduTube solo lee tus listas de reproducción</string>
     <string name="account_import_ytm_needs_signin">La importación de YouTube Music usa la cuenta conectada. Inicia sesión y luego elige tus listas.</string>
     <string name="account_import_reading_count">(%1$d de %2$d)</string>
     <string name="account_import_stop">Detener</string>

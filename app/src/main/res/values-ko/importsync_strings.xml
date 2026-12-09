@@ -17,7 +17,7 @@
     <string name="import_sync_sync_desc_connected">YouTube 계정 연결됨: 재생목록, 좋아요 및 기록</string>
     <string name="import_sync_tunemymusic_title">TuneMyMusic CSV</string>
     <string name="import_sync_backup_title">백업</string>
-    <string name="import_sync_export_csv_title">Mochy CSV로 내보내기</string>
+    <string name="import_sync_export_csv_title">EduTube CSV로 내보내기</string>
     <string name="import_sync_exporting">내보내는 중…</string>
     <string name="import_sync_btn_ok">확인</string>
     <string name="yt_sync_account_header">YouTube 계정</string>
@@ -39,7 +39,7 @@
     <string name="yt_sync_dialog_sign_out_body">보관함에 있는 항목은 유지됩니다. 다시 로그인할 때까지 동기화가 중지됩니다.</string>
     <string name="yt_sync_dialog_upload_title">기기 재생목록을 YouTube에 복사할까요?</string>
     <string name="yt_sync_dialog_upload_create">만들기</string>
-    <string name="yt_sync_dialog_upload_body">Mochy에만 있는 각 재생목록을 YouTube 계정에 비공개로 복사합니다. 이후 변경 사항은 양쪽에 적용됩니다.</string>
+    <string name="yt_sync_dialog_upload_body">EduTube에만 있는 각 재생목록을 YouTube 계정에 비공개로 복사합니다. 이후 변경 사항은 양쪽에 적용됩니다.</string>
     <string name="yt_sync_cancel">취소</string>
     <string name="yt_login_title">YouTube에 로그인</string>
     <string name="yt_login_signed_in_as">%1$s 계정으로 로그인됨</string>
@@ -56,14 +56,14 @@
     <string name="import_providers_signin_header">로그인하고 선택</string>
     <string name="import_providers_link_header">또는 공개 링크 붙여넣기</string>
     <string name="import_providers_file_header">파일에서</string>
-    <string name="import_mochy_backup_title">Mochy 백업</string>
+    <string name="import_mochy_backup_title">EduTube 백업</string>
     <string name="import_providers_other_header">다른 서비스</string>
     <string name="import_other_services_title">Amazon Music, SoundCloud, Pandora…</string>
     <string name="account_resync_looking">%1$s에서 새 곡을 찾는 중…</string>
     <string name="account_resync_missing"> %1$s 항목을 찾을 수 없습니다.</string>
     <string name="account_import_signin_title">%1$s에 로그인</string>
-    <string name="account_import_resync_subtitle">%1$s의 공식 페이지입니다. Mochy는 다시 동기화할 재생목록만 읽습니다</string>
-    <string name="account_import_signin_subtitle">%1$s의 공식 페이지입니다. Mochy는 재생목록만 읽습니다</string>
+    <string name="account_import_resync_subtitle">%1$s의 공식 페이지입니다. EduTube는 다시 동기화할 재생목록만 읽습니다</string>
+    <string name="account_import_signin_subtitle">%1$s의 공식 페이지입니다. EduTube는 재생목록만 읽습니다</string>
     <string name="account_import_ytm_needs_signin">YouTube Music 가져오기는 앱의 YouTube 계정을 사용합니다. 로그인한 후 재생목록을 선택하세요.</string>
     <string name="account_import_reading_count">(%2$d개 중 %1$d개)</string>
     <string name="account_import_stop">중지</string>

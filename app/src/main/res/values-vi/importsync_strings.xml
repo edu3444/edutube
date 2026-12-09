@@ -17,7 +17,7 @@
     <string name="import_sync_sync_desc_connected">Đã kết nối tài khoản YouTube: danh sách phát, lượt thích và lịch sử</string>
     <string name="import_sync_tunemymusic_title">CSV TuneMyMusic</string>
     <string name="import_sync_backup_title">Sao lưu</string>
-    <string name="import_sync_export_csv_title">Xuất ra Mochy CSV</string>
+    <string name="import_sync_export_csv_title">Xuất ra EduTube CSV</string>
     <string name="import_sync_exporting">Đang xuất…</string>
     <string name="yt_sync_account_header">Tài khoản YouTube</string>
     <string name="yt_sync_signed_in">Đã đăng nhập</string>
@@ -38,7 +38,7 @@
     <string name="yt_sync_dialog_sign_out_body">Mọi bài hát trong thư viện sẽ được giữ nguyên. Quá trình đồng bộ tạm dừng cho đến khi bạn đăng nhập lại.</string>
     <string name="yt_sync_dialog_upload_title">Đưa danh sách phát cục bộ lên YouTube?</string>
     <string name="yt_sync_dialog_upload_create">Tạo</string>
-    <string name="yt_sync_dialog_upload_body">Mỗi danh sách phát chỉ có trong Mochy sẽ có một bản sao riêng tư trên tài khoản YouTube của bạn. Sau đó, mọi thay đổi sẽ áp dụng cho cả hai.</string>
+    <string name="yt_sync_dialog_upload_body">Mỗi danh sách phát chỉ có trong EduTube sẽ có một bản sao riêng tư trên tài khoản YouTube của bạn. Sau đó, mọi thay đổi sẽ áp dụng cho cả hai.</string>
     <string name="yt_sync_cancel">Hủy</string>
     <string name="yt_login_title">Đăng nhập YouTube</string>
     <string name="yt_login_signed_in_as">Đã đăng nhập với tên %1$s</string>
@@ -55,13 +55,13 @@
     <string name="import_providers_signin_header">Đăng nhập và chọn</string>
     <string name="import_providers_link_header">Hoặc dán liên kết công khai</string>
     <string name="import_providers_file_header">Từ tệp</string>
-    <string name="import_mochy_backup_title">Bản sao lưu Mochy</string>
+    <string name="import_mochy_backup_title">Bản sao lưu EduTube</string>
     <string name="import_providers_other_header">Dịch vụ khác</string>
     <string name="account_resync_looking">Đang tìm bài hát mới trên %1$s…</string>
     <string name="account_resync_missing"> Không tìm thấy %1$s ở đó.</string>
     <string name="account_import_signin_title">Đăng nhập vào %1$s</string>
-    <string name="account_import_resync_subtitle">Trên trang chính thức của %1$s. Mochy chỉ đọc danh sách phát bạn đang đồng bộ lại</string>
-    <string name="account_import_signin_subtitle">Trên trang chính thức của %1$s. Mochy chỉ đọc danh sách phát của bạn</string>
+    <string name="account_import_resync_subtitle">Trên trang chính thức của %1$s. EduTube chỉ đọc danh sách phát bạn đang đồng bộ lại</string>
+    <string name="account_import_signin_subtitle">Trên trang chính thức của %1$s. EduTube chỉ đọc danh sách phát của bạn</string>
     <string name="account_import_ytm_needs_signin">Nhập từ YouTube Music sử dụng tài khoản YouTube của ứng dụng. Hãy đăng nhập, sau đó chọn danh sách phát.</string>
     <string name="account_import_reading_count">(%1$d / %2$d)</string>
     <string name="account_import_stop">Dừng</string>

@@ -29,14 +29,14 @@
 
     <!-- Communauté et paramètres -->
     <string name="profile_meet_dev_contributors">découvrir le dev et les contributeurs :3</string>
-    <string name="profile_join_discord">Rejoignez le serveur Discord de mochy !</string>
+    <string name="profile_join_discord">Rejoignez le serveur Discord de EduTube !</string>
     <string name="profile_discord_cd">Discord</string>
     <string name="profile_settings_title">Paramètres</string>
     <string name="profile_open_settings">Ouvrir les paramètres</string>
 
     <!-- Feuille de modification du profil -->
     <string name="profile_edit_title">Modifier le profil</string>
-    <string name="profile_data_privacy_hint">Mochy ne stockera jamais vos données en ligne !</string>
+    <string name="profile_data_privacy_hint">EduTube ne stockera jamais vos données en ligne !</string>
     <string name="profile_done">Terminé</string>
     <string name="profile_username_label">nom d\'utilisateur</string>
     <string name="profile_username_placeholder">nom d\'utilisateur</string>
