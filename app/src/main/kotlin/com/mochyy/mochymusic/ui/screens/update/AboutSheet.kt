@@ -354,6 +354,9 @@ private val Licenses =
     )
 
 //  this guy promote the app
+// github redirects username.png straight to the user's current avatar without counting against the api rate limit
+private fun githubAvatarUrl(githubUser: String): String = "https://github.com/$githubUser.png?size=160"
+
 fun PopupSheetState.showAboutSheet() {
     val popup = this
     show(buttonBar = { SheetPrimaryButton(text = stringResource(R.string.done), onClick = popup::dismiss) }) {
