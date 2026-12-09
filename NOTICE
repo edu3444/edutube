@@ -1,0 +1,10 @@
+NOTICE
+
+EduTube is based on Mochy Music, made by realidkroo.
+Upstream: https://github.com/realidkroo/mochy-music
+Mochy Music is free software under the GNU General Public License v3.0.
+All of its original copyright notices and credits (including ViviMusic by
+vivizzz007 and Metrolist by Mostafa Alagamy) are kept in this repository,
+in the app's About screen and in the LICENSE file.
+
+EduTube changes, 2026: rebranding, new icon, video and torrent support.

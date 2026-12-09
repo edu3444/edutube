@@ -7,6 +7,8 @@
 <!-- Translators: Do not modify this file for translations, use InnerTune's Weblate instead. -->
 
 <resources>
+    <!-- EduTube credit: this app is a fork of Mochy Music by realidkroo, GPL-3.0 -->
+    <string name="edutube_credit">EduTube is a fork of Mochy Music by realidkroo (github.com/realidkroo/mochy-music), GPL-3.0.</string>
     <!-- Bottom navigation -->
     <string name="home">Home</string>
     <string name="music">Music</string>

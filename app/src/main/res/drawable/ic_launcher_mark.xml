@@ -1,32 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- launcher foreground, icon new - transparent 9.svg at the size the old icon used -->
+<!-- EduTube launcher foreground: a heart with a music note inside -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
-    android:viewportWidth="292"
-    android:viewportHeight="292">
+    android:viewportWidth="108"
+    android:viewportHeight="108">
     <group
-        android:translateX="28.5"
-        android:translateY="28.5">
+        android:translateX="25.2"
+        android:translateY="24.78"
+        android:scaleX="2.4"
+        android:scaleY="2.4">
         <path
-            android:pathData="M163.5 96.3493C180.167 105.972 180.167 130.028 163.5 139.651L108 171.694C91.3333 181.316 70.5 169.288 70.5 150.043V85.9569C70.5 66.7119 91.3333 54.6838 108 64.3063L163.5 96.3493Z"
-            android:fillColor="#FFFFFF"
-            android:strokeColor="#212121"
-            android:strokeWidth="19"
+            android:pathData="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
+            android:fillColor="#FF4D6D"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="1.1"
             android:strokeLineJoin="round" />
+    </group>
+    <group
+        android:translateX="38.6"
+        android:translateY="35.5"
+        android:scaleX="1.4"
+        android:scaleY="1.4">
         <path
-            android:pathData="M97 112L108.5 98L120 112"
-            android:fillColor="#00000000"
-            android:strokeColor="#212121"
-            android:strokeWidth="11"
-            android:strokeLineCap="round"
-            android:strokeLineJoin="round" />
-        <path
-            android:pathData="M110.325 125C111.871 133.439 121.868 148.704 142.944 149.92"
-            android:fillColor="#00000000"
-            android:strokeColor="#212121"
-            android:strokeWidth="11"
-            android:strokeLineCap="round"
-            android:strokeLineJoin="round" />
+            android:pathData="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"
+            android:fillColor="#FFFFFF" />
     </group>
 </vector>

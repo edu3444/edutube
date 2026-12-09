@@ -1,4 +1,5 @@
 // App.kt
+// EduTube — started life as a fork of Mochy Music by realidkroo (github.com/realidkroo/mochy-music).
 
 package com.mochyy.mochymusic
 

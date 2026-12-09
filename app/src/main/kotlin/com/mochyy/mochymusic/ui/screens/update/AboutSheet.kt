@@ -131,6 +131,12 @@ private val LeadDevs =
 private val BaseCredits =
     listOf(
         CreditEntry(
+            name = "realidkroo",
+            subtitle = "Mochy Music · the app EduTube was forked from",
+            githubUser = "realidkroo",
+            url = "https://github.com/realidkroo/mochy-music",
+        ),
+        CreditEntry(
             name = "vivizzz007",
             subtitle = "Vivimusic dev, The base of this app",
             githubUser = "vivizzz007",
