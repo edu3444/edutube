@@ -80,8 +80,8 @@ class DjEngine {
             val bpm = track.bpm ?: return 0.45f
             return when {
                 bpm in bpmRange -> 1f
-                bpm < bpmRange.first -> (1f - (bpmRange.first - bpm) / 60f).coerceIn(0f, 1f)
-                else -> (1f - (bpm - bpmRange.last) / 60f).coerceIn(0f, 1f)
+                bpm < bpmRange.start -> (1f - (bpmRange.start - bpm) / 60f).coerceIn(0f, 1f)
+                else -> (1f - (bpm - bpmRange.endInclusive) / 60f).coerceIn(0f, 1f)
             }
         }
         fun baseScore(track: AiTrack): Float {

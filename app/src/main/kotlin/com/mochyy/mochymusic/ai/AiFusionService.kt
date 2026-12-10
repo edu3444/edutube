@@ -84,10 +84,10 @@ class AiFusionService @Inject constructor(
     }
 
     suspend fun tracks(
-        songs: List<Song> = library(),
+        songs: List<Song>? = null,
         bpmOf: (String) -> Float? = { null },
         keyOf: (String) -> String? = { null },
-    ): List<AiTrack> = songs.map { song ->
+    ): List<AiTrack> = (songs ?: library()).map { song ->
         val entity = song.song
         AiTrack(
             id = entity.id,
@@ -122,14 +122,16 @@ class AiFusionService @Inject constructor(
         if (!nowPlaying.isNullOrBlank()) append("Playing right now: $nowPlaying. ")
     }
 
-    suspend fun assistant(question: String, history: List<AiMessage>, nowPlaying: String?, library: List<Song> = this.library()): Result<String> {
+    suspend fun assistant(question: String, history: List<AiMessage>, nowPlaying: String?, library: List<Song>? = null): Result<String> {
+        val lib = library ?: this.library()
         val turns = (history.takeLast(10) + AiMessage.user(question))
-        return client.ask(systemPrompt(library, nowPlaying), turns, maxTokens = 900)
+        return client.ask(systemPrompt(lib, nowPlaying), turns, maxTokens = 900)
     }
 
     // ---------------------------------------------------------------- search
 
-    suspend fun search(query: String, songs: List<Song> = library()): Result<Pair<AiSearchSpec, List<Song>>> = runCatching {
+    suspend fun search(query: String, songs: List<Song>? = null): Result<Pair<AiSearchSpec, List<Song>>> = runCatching {
+        val lib = songs ?: library()
         val raw = client.chat(
             listOf(
                 AiMessage.system(
@@ -147,10 +149,11 @@ class AiFusionService @Inject constructor(
             tier = AiTaskTier.Fast,
         ).getOrThrow()
         val spec = AiSearchSpec.parse(raw)
-        spec to rank(songs, spec)
+        spec to rank(lib, spec)
     }.recoverCatching { failure ->
+        val lib = songs ?: library()
         val spec = AiSearchSpec(keywords = query.split(' ').filter { it.length > 2 }, explanation = "Searched the library directly")
-        val matches = rank(songs, spec)
+        val matches = rank(lib, spec)
         if (matches.isEmpty()) throw failure
         spec to matches
     }
@@ -183,17 +186,18 @@ class AiFusionService @Inject constructor(
     // ---------------------------------------------------------------- recommendations
 
     suspend fun recommendations(
-        songs: List<Song> = library(),
+        songs: List<Song>? = null,
         currentSong: Song? = null,
         hint: String = "",
         bpmOf: (String) -> Float? = { null },
         keyOf: (String) -> String? = { null },
     ): Result<Pair<String, List<Song>>> = runCatching {
-        val candidates = tracks(songs, bpmOf, keyOf).take(180)
+        val lib = songs ?: library()
+        val candidates = tracks(lib, bpmOf, keyOf).take(180)
         if (candidates.isEmpty()) throw AiFailure(AiFailure.Kind.Unknown, "Your library is empty.")
-        val byId = songs.associateBy { it.song.id }
-        val favorites = songs.filter { it.song.liked }.take(15).joinToString(", ") { "${it.song.title} (${it.artists.firstOrNull()?.name.orEmpty()})" }
-        val mostPlayed = songs.sortedByDescending { it.song.totalPlayTime }.take(10).joinToString(", ") { it.song.title }
+        val byId = lib.associateBy { it.song.id }
+        val favorites = lib.filter { it.song.liked }.take(15).joinToString(", ") { "${it.song.title} (${it.artists.firstOrNull()?.name.orEmpty()})" }
+        val mostPlayed = lib.sortedByDescending { it.song.totalPlayTime }.take(10).joinToString(", ") { it.song.title }
         val now = currentSong?.let { "${it.song.title} — ${it.artists.joinToString { a -> a.name }}" }.orEmpty()
         val digest = candidates.joinToString("\n") { it.line() }
 
@@ -226,7 +230,8 @@ class AiFusionService @Inject constructor(
         if (picked.isEmpty()) throw AiFailure(AiFailure.Kind.BadReply, "No matching recommendations returned.")
         note to picked
     }.recoverCatching { failure ->
-        val local = songs
+        val lib = songs ?: library()
+        val local = lib
             .sortedByDescending { (if (it.song.liked) 2 else 0) + (it.song.totalPlayTime / 60_000L).toInt() }
             .take(15)
             .shuffled()
@@ -240,13 +245,14 @@ class AiFusionService @Inject constructor(
     suspend fun playlist(
         request: String,
         size: Int,
-        songs: List<Song> = library(),
+        songs: List<Song>? = null,
         bpmOf: (String) -> Float? = { null },
         keyOf: (String) -> String? = { null },
     ): Result<List<Song>> = runCatching {
-        val candidates = tracks(songs, bpmOf, keyOf).take(220)
+        val lib = songs ?: library()
+        val candidates = tracks(lib, bpmOf, keyOf).take(220)
         if (candidates.isEmpty()) throw AiFailure(AiFailure.Kind.Unknown, "Your library is empty, so there is nothing to build a playlist from.")
-        val byId = songs.associateBy { it.song.id }
+        val byId = lib.associateBy { it.song.id }
         val digest = candidates.joinToString("\n") { it.line() }
         val raw = client.chat(
             listOf(
@@ -268,12 +274,13 @@ class AiFusionService @Inject constructor(
         if (picked.isEmpty()) throw AiFailure(AiFailure.Kind.BadReply, "The curator answer had no songs from your library.")
         if (picked.size < size) {
             val spec = AiSearchSpec(keywords = request.split(' ').filter { it.length > 2 })
-            rank(songs, spec).forEach { song -> if (picked.size < size && picked.none { it.song.id == song.song.id }) picked += song }
+            rank(lib, spec).forEach { song -> if (picked.size < size && picked.none { it.song.id == song.song.id }) picked += song }
         }
         picked.take(size)
     }.recoverCatching { failure ->
+        val lib = songs ?: library()
         val spec = AiSearchSpec(keywords = request.split(' ').filter { it.length > 2 })
-        val local = rank(songs, spec)
+        val local = rank(lib, spec)
         if (local.isEmpty()) throw failure
         local.shuffled().take(size.coerceAtLeast(5)).ifEmpty { local.take(size) }
     }
@@ -284,12 +291,13 @@ class AiFusionService @Inject constructor(
         mood: DjMood,
         minutes: Int,
         intervention: DjIntervention,
-        songs: List<Song> = library(),
+        songs: List<Song>? = null,
         startId: String? = null,
         bpmOf: (String) -> Float? = { null },
         keyOf: (String) -> String? = { null },
     ): Result<DjSession> = runCatching {
-        val candidates = tracks(songs, bpmOf, keyOf)
+        val lib = songs ?: library()
+        val candidates = tracks(lib, bpmOf, keyOf)
         if (candidates.isEmpty()) throw AiFailure(AiFailure.Kind.Unknown, "Your library is empty, so there is no set to build.")
         val recent = runCatching {
             database.recentlyPlayedSongs(limit = 40).first().map { it.song.id }.toSet()
@@ -364,12 +372,13 @@ class AiFusionService @Inject constructor(
         )
     }
 
-    suspend fun aboutArtist(artistName: String, songs: List<Song> = library()): Result<String> {
+    suspend fun aboutArtist(artistName: String, songs: List<Song>? = null): Result<String> {
+        val lib = songs ?: library()
         val cleanArtist = artistName.trim()
         if (cleanArtist.isBlank()) {
             return Result.failure(AiFailure(AiFailure.Kind.BadReply, "No artist name available for this track."))
         }
-        val inLibrary = songs.filter { song ->
+        val inLibrary = lib.filter { song ->
             song.artists.any { it.name.equals(cleanArtist, ignoreCase = true) }
         }.take(12).joinToString(", ") { it.song.title }
 
