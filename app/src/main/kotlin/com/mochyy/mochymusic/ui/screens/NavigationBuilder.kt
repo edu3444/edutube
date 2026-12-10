@@ -550,6 +550,14 @@ fun NavGraphBuilder.navigationBuilder(
         com.mochyy.mochymusic.ui.screens.audiolab.AudioLabScreen(navController = navController)
     }
 
+    composable(com.mochyy.mochymusic.ui.screens.ai.AiFusionRoute) {
+        com.mochyy.mochymusic.ui.screens.ai.AiFusionScreen(navController = navController)
+    }
+
+    composable(com.mochyy.mochymusic.ui.screens.settings.AiFusionSettingsRoute) {
+        com.mochyy.mochymusic.ui.screens.settings.AiFusionSettingsScreen(navController = navController)
+    }
+
     composable("audio_fx") {
         com.mochyy.mochymusic.ui.screens.audiolab.AudioFxScreen(navController = navController)
     }

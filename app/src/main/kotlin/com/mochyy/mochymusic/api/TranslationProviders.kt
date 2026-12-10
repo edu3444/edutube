@@ -23,7 +23,7 @@ object TranslationProviders {
         TranslationProvider("OpenAI", "OpenAI", "https://api.openai.com/v1/chat/completions", "gpt-4o-mini", keyPage = "https://platform.openai.com/api-keys"),
         TranslationProvider("Gemini", "Google Gemini", "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", "gemini-2.5-flash", keyPage = "https://aistudio.google.com/apikey"),
         TranslationProvider("Claude", "Anthropic Claude", "https://api.anthropic.com/v1/chat/completions", "claude-haiku-5-5", keyPage = "https://console.anthropic.com/settings/keys"),
-        TranslationProvider("Groq", "Groq", "https://api.groq.com/openai/v1/chat/completions", "llama-3.3-70b-versatile", keyPage = "https://console.groq.com/keys"),
+        TranslationProvider("Groq", "Groq", "https://api.groq.com/openai/v1/chat/completions", "openai/gpt-oss-20b", keyPage = "https://console.groq.com/keys"),
         TranslationProvider("DeepSeek", "DeepSeek", "https://api.deepseek.com/chat/completions", "deepseek-chat", keyPage = "https://platform.deepseek.com/api_keys"),
         TranslationProvider("Mistral", "Mistral", "https://api.mistral.ai/v1/chat/completions", "mistral-small-latest", keyPage = "https://console.mistral.ai/api-keys"),
         TranslationProvider("Ollama", "Ollama", "http://localhost:11434/v1/chat/completions", "llama3.2", needsKey = false),

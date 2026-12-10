@@ -33,6 +33,7 @@ internal data class SettingsCategoryDef(
 )
 
 internal val SettingsCategoriesCatalog: List<SettingsCategoryDef> = listOf(
+    SettingsCategoryDef("ai_fusion", AiFusionSettingsRoute, R.string.ai_settings_category, R.drawable.sparks),
     SettingsCategoryDef("audio_lab", "audio_lab", R.string.settings_audio_lab_category, R.drawable.equalizer),
     SettingsCategoryDef("playback", PlaybackSettingsRoute, R.string.settings_playback_category, R.drawable.play),
     SettingsCategoryDef("now_playing", NowPlayingSettingsRoute, R.string.settings_now_playing, R.drawable.lyrics),
@@ -49,6 +50,7 @@ internal val SettingsCategoriesCatalog: List<SettingsCategoryDef> = listOf(
 internal fun findSettingsCategory(raw: String): SettingsCategoryDef? {
     val clean = raw.trim().lowercase().replace('-', '_')
     val mapped = when (clean) {
+        "ai", "ia", "groq", "ai_fusion", "edutube_ai", "assistant", "inteligencia_artificial" -> "ai_fusion"
         "audio", "audiolab", "audio_lab" -> "audio_lab"
         "playback", "playback_settings" -> "playback"
         "now_playing", "nowplaying", "now_playing_settings", "lyrics" -> "now_playing"
@@ -123,6 +125,7 @@ internal val LocalizedSettingsTitles = mapOf(
 )
 
 internal val LocalizedSettingsPages = mapOf(
+    "EduTube AI" to R.string.ai_title,
     "App behaviour" to R.string.settings_app_behaviour,
     "Playback" to R.string.settings_playback_category,
     "Now playing" to R.string.settings_now_playing,
@@ -135,6 +138,16 @@ internal val LocalizedSettingsPages = mapOf(
 )
 
 internal val SettingsIndex = listOf(
+    // EduTube AI (Groq Plug & Play)
+    SettingsEntry("Groq AI", "EduTube AI", AiFusionSettingsRoute, "groq plug play api key activar inteligencia artificial conectar modelos whisper", R.string.ai_groq_section_title, R.string.ai_settings_category),
+    SettingsEntry("EduTube AI", "EduTube AI", com.mochyy.mochymusic.ui.screens.ai.AiFusionRoute, "ai assistant chat groq gpt oss llama whisper voice command dj playlist mood session mix bpm key energy lyrics translate karaoke song artist info recommend", R.string.ai_title, R.string.ai_settings_category),
+    SettingsEntry("AI provider", "EduTube AI", AiFusionSettingsRoute, "provider groq openai openrouter mistral proxy server base url endpoint", R.string.ai_fusion_provider, R.string.ai_settings_category),
+    SettingsEntry("AI key", "EduTube AI", AiFusionSettingsRoute, "api key token secret groq console credential keystore", R.string.ai_fusion_api_key, R.string.ai_settings_category),
+    SettingsEntry("AI chat model", "EduTube AI", AiFusionSettingsRoute, "model gpt oss 20b 120b llama versatile instant list models", R.string.ai_chat_model, R.string.ai_settings_category),
+    SettingsEntry("AI transcription model", "EduTube AI", AiFusionSettingsRoute, "whisper large v3 turbo speech to text voice", R.string.ai_transcribe_model, R.string.ai_settings_category),
+    SettingsEntry("AI privacy", "EduTube AI", AiFusionSettingsRoute, "consent privacy data sharing budget limit requests daily usage cache history", R.string.ai_section_privacy, R.string.ai_settings_category),
+    SettingsEntry("DJ intervention", "EduTube AI", AiFusionSettingsRoute, "dj level off gentle balanced bold mix transitions automix", R.string.ai_dj_level, R.string.ai_settings_category),
+
     // Customisation
     SettingsEntry(FontHighlightKey, "Customisation", "customisation_settings", "font typeface ttf otf import system heading subheading global bold italic light customizer 폰트 글꼴", R.string.customise_font),
     SettingsEntry("Customisation", "Customisation", "customisation_settings", "customize cover rounding playlist player home styles gesture swipe blur animation lyrics"),

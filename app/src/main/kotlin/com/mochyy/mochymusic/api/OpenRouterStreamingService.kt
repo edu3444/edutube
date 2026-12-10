@@ -134,7 +134,7 @@ Output MUST be a JSON array with EXACTLY $lineCount strings."""
                 put("messages", messages)
                 put("stream", true)
                 put("temperature", 0.3)
-                put("max_tokens", lineCount * 100)
+                put("max_tokens", (lineCount * 100).coerceIn(512, 8192))
             }
 
             val request = Request.Builder()
@@ -145,8 +145,8 @@ Output MUST be a JSON array with EXACTLY $lineCount strings."""
                     }
                 }
                 .addHeader("Content-Type", "application/json")
-                .addHeader("HTTP-Referer", "https://github.com/realidkroo/Mochy-Music")
-                .addHeader("X-Title", "mochy")
+                .addHeader("HTTP-Referer", "https://github.com/edu3444/edutube")
+                .addHeader("X-Title", "EduTube")
                 .post(jsonBody.toString().toRequestBody(JSON))
                 .build()
 

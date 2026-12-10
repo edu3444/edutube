@@ -332,6 +332,13 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                     ) {
                         // in the order of the design: sound first, then how the app acts and looks, then the rest
                         CategoryBubble(
+                            title = stringResource(R.string.ai_settings_category),
+                            iconRes = R.drawable.sparks,
+                            selected = selected == AiFusionSettingsRoute || selected == com.mochyy.mochymusic.ui.screens.ai.AiFusionRoute,
+                            onClick = { open(AiFusionSettingsRoute) }
+                        )
+
+                        CategoryBubble(
                             title = stringResource(R.string.settings_audio_lab_category),
                             iconRes = R.drawable.equalizer,
                             selected = selected == "audio_lab",

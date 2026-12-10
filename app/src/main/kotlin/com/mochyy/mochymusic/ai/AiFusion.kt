@@ -1,0 +1,629 @@
+// AiFusion.kt
+
+package com.mochyy.mochymusic.ai
+
+import android.content.Context
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import com.mochyy.mochymusic.utils.dataStore
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import org.json.JSONArray
+import org.json.JSONObject
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+/**
+ * One OpenAI-compatible service the assistant can talk to. Groq is the default Plug & Play engine
+ * covering both chat (LLM) and Whisper speech transcription via https://api.groq.com/openai/v1.
+ */
+data class AiProvider(
+    val id: String,
+    val label: String,
+    val baseUrl: String,
+    val chatModel: String,
+    val transcribeModel: String,
+    val keyPage: String,
+) {
+    val isGroq: Boolean get() = id == "groq"
+}
+
+object AiProviders {
+    const val GROQ_BASE_URL = "https://api.groq.com/openai/v1"
+
+    val Groq = AiProvider(
+        id = "groq",
+        label = "Groq",
+        baseUrl = GROQ_BASE_URL,
+        chatModel = "openai/gpt-oss-20b",
+        transcribeModel = "whisper-large-v3-turbo",
+        keyPage = "https://console.groq.com/keys",
+    )
+    val OpenAI = AiProvider("openai", "OpenAI", "https://api.openai.com/v1", "gpt-4o-mini", "whisper-1", "https://platform.openai.com/api-keys")
+    val OpenRouter = AiProvider("openrouter", "OpenRouter", "https://openrouter.ai/api/v1", "openai/gpt-4o-mini", "whisper-1", "https://openrouter.ai/keys")
+    val Mistral = AiProvider("mistral", "Mistral", "https://api.mistral.ai/v1", "mistral-small-latest", "whisper-large-v3", "https://console.mistral.ai/api-keys")
+
+    /** a proxy the user runs themselves: the address is typed in settings and must be https */
+    val Custom = AiProvider("custom", "Custom / proxy", "", "", "", "")
+
+    val all = listOf(Groq, OpenAI, OpenRouter, Mistral, Custom)
+
+    fun of(id: String?): AiProvider = all.firstOrNull { it.id == id } ?: Groq
+
+    /** the address a request should go to: the typed one wins, then the preset's */
+    fun baseUrl(provider: AiProvider, typed: String): String {
+        val clean = typed.trim().trimEnd('/')
+        if (clean.isNotBlank()) return clean
+        return provider.baseUrl.trimEnd('/')
+    }
+}
+
+/** the models Groq documents today, shown before (and beside) the live list from /models */
+object AiModels {
+    val chat = listOf(
+        "openai/gpt-oss-20b" to "Fast general model, ideal for assistant, lyrics and playlists",
+        "llama-3.3-70b-versatile" to "Large Llama, strong writing, DJ and lyrics analysis",
+        "openai/gpt-oss-120b" to "Stronger reasoning for complex queries",
+        "llama-3.1-8b-instant" to "Smallest and fastest, for quick lookups",
+    )
+
+    val transcribe = listOf(
+        "whisper-large-v3-turbo" to "Fast, low-latency transcription for voice commands",
+        "whisper-large-v3" to "Higher accuracy transcription for songs and speech",
+    )
+
+    fun isAudio(model: String): Boolean = model.contains("whisper", ignoreCase = true)
+
+    fun labelOf(model: String): String = (chat + transcribe).firstOrNull { it.first == model }?.second ?: model
+}
+
+/** Automatic model routing and fallback selection from the provider's live /models list. */
+data class SelectedAiModels(
+    val chatModel: String,
+    val fastModel: String,
+    val transcribeModel: String,
+    val accurateTranscribeModel: String,
+    val chatFallbacks: List<String>,
+    val transcribeFallbacks: List<String>,
+)
+
+object AiModelSelector {
+    private val preferredChat = listOf(
+        "openai/gpt-oss-20b",
+        "llama-3.3-70b-versatile",
+        "openai/gpt-oss-120b",
+        "qwen/qwen3-32b",
+        "meta-llama/llama-4-scout-17b-16e-instruct",
+        "meta-llama/llama-4-maverick-17b-128e-instruct",
+        "llama-3.1-8b-instant",
+        "gemma2-9b-it",
+    )
+
+    private val preferredFast = listOf(
+        "llama-3.1-8b-instant",
+        "openai/gpt-oss-20b",
+        "meta-llama/llama-4-scout-17b-16e-instruct",
+        "llama-3.3-70b-versatile",
+        "gemma2-9b-it",
+    )
+
+    private val preferredTranscribeFast = listOf(
+        "whisper-large-v3-turbo",
+        "whisper-large-v3",
+        "distil-whisper-large-v3-en",
+    )
+
+    private val preferredTranscribeAccurate = listOf(
+        "whisper-large-v3",
+        "whisper-large-v3-turbo",
+        "distil-whisper-large-v3-en",
+    )
+
+    private val excludedTokens = listOf(
+        "whisper",
+        "guard",
+        "tts",
+        "orpheus",
+        "playai",
+        "moderation",
+        "embed",
+        "rerank",
+        "safeguard",
+        "allam",
+    )
+
+    fun isAudioModel(id: String): Boolean = id.contains("whisper", ignoreCase = true)
+
+    fun isChatCandidate(id: String): Boolean {
+        val lower = id.trim().lowercase(Locale.ROOT)
+        if (lower.isBlank()) return false
+        return excludedTokens.none { lower.contains(it) }
+    }
+
+    /**
+     * Picks the best available models for every EduTube AI task from the live list returned by
+     * GET /models, plus ordered fallback chains so rate limits or deprecations recover automatically.
+     */
+    fun selectForGroq(available: List<String>): SelectedAiModels {
+        val clean = available.map { it.trim() }.filter { it.isNotBlank() }.distinct()
+        val chatPool = clean.filter(::isChatCandidate)
+        val audioPool = clean.filter(::isAudioModel)
+
+        fun rank(pool: List<String>, preferences: List<String>, defaultModel: String): List<String> {
+            val ranked = LinkedHashSet<String>()
+            preferences.forEach { pref ->
+                pool.firstOrNull { it.equals(pref, ignoreCase = true) }?.let { ranked += it }
+            }
+            pool.forEach { ranked += it }
+            if (ranked.isEmpty()) ranked += defaultModel
+            return ranked.toList()
+        }
+
+        val chatChain = rank(chatPool, preferredChat, AiProviders.Groq.chatModel)
+        val fastChain = rank(chatPool, preferredFast, chatChain.first())
+        val transcribeFastChain = rank(audioPool, preferredTranscribeFast, "whisper-large-v3-turbo")
+        val transcribeAccurateChain = rank(audioPool, preferredTranscribeAccurate, "whisper-large-v3")
+
+        return SelectedAiModels(
+            chatModel = chatChain.first(),
+            fastModel = fastChain.first(),
+            transcribeModel = transcribeFastChain.first(),
+            accurateTranscribeModel = transcribeAccurateChain.first(),
+            chatFallbacks = chatChain,
+            transcribeFallbacks = transcribeFastChain,
+        )
+    }
+}
+
+/**
+ * Everything the assistant keeps in settings. Keys themselves stay in the existing Android Keystore
+ * sealed AI key (SecretPreferences / SecretVault), so no secret is ever written in plain text.
+ */
+object AiPrefs {
+    val EnabledKey = booleanPreferencesKey("aiFusionEnabled")
+    val ProviderKey = stringPreferencesKey("aiFusionProvider")
+    val BaseUrlKey = stringPreferencesKey("aiFusionBaseUrl")
+    val ChatModelKey = stringPreferencesKey("aiFusionChatModel")
+    val FastModelKey = stringPreferencesKey("aiFusionFastModel")
+    val TranscribeModelKey = stringPreferencesKey("aiFusionTranscribeModel")
+    val AccurateTranscribeModelKey = stringPreferencesKey("aiFusionAccurateTranscribeModel")
+    val TemperatureKey = floatPreferencesKey("aiFusionTemperature")
+    val ConsentKey = booleanPreferencesKey("aiFusionConsent")
+    val DjLevelKey = stringPreferencesKey("aiFusionDjLevel")
+    val ModelsCacheKey = stringPreferencesKey("aiFusionModelsCache")
+    val ConnectionStateKey = stringPreferencesKey("aiFusionConnectionState")
+    val ConnectionDetailKey = stringPreferencesKey("aiFusionConnectionDetail")
+    val LastValidatedAtKey = longPreferencesKey("aiFusionLastValidatedAt")
+    val SpokenTargetLangKey = stringPreferencesKey("aiFusionSpokenTargetLang")
+    val DayKey = stringPreferencesKey("aiFusionDay")
+    val RequestsKey = intPreferencesKey("aiFusionRequests")
+    val BudgetKey = intPreferencesKey("aiFusionDailyBudget")
+
+    const val StateDisconnected = "disconnected"
+    const val StateConnected = "connected"
+    const val StateError = "error"
+
+    const val DefaultTemperature = 0.6f
+    const val DefaultBudget = 400
+}
+
+/** how much the virtual dj is allowed to steer a session */
+enum class DjIntervention(val id: String, val label: String, val description: String) {
+    OFF("off", "Off", "Pick the songs myself, the assistant only talks"),
+    GENTLE("gentle", "Gentle", "Suggest a few swaps, keep the running order close to the library"),
+    BALANCED("balanced", "Balanced", "Order the whole session by tempo and key, keep the artist variety"),
+    BOLD("bold", "Bold", "Full AI set: deep cuts, key-matched transitions and mood shifts");
+
+    companion object {
+        fun of(id: String?): DjIntervention = entries.firstOrNull { it.id == id } ?: BALANCED
+    }
+}
+
+data class AiConfig(
+    val enabled: Boolean,
+    val provider: AiProvider,
+    val baseUrl: String,
+    val chatModel: String,
+    val fastModel: String,
+    val transcribeModel: String,
+    val accurateTranscribeModel: String,
+    val availableModels: List<String>,
+    val temperature: Float,
+    val consent: Boolean,
+    val djLevel: DjIntervention,
+    val budget: Int,
+    val connectionState: String,
+    val connectionDetail: String,
+    val spokenTargetLanguage: String,
+) {
+    val chatUrl: String get() = "$baseUrl/chat/completions"
+    val modelsUrl: String get() = "$baseUrl/models"
+    val transcribeUrl: String get() = "$baseUrl/audio/transcriptions"
+
+    /** Ordered chat models to try if the primary model hits rate limits or deprecation. */
+    fun chatCandidates(preferFast: Boolean): List<String> {
+        val primary = if (preferFast) fastModel else chatModel
+        val secondary = if (preferFast) chatModel else fastModel
+        val detected = if (availableModels.isNotEmpty()) {
+            AiModelSelector.selectForGroq(availableModels).chatFallbacks
+        } else {
+            AiModels.chat.map { it.first }
+        }
+        return buildList {
+            if (primary.isNotBlank()) add(primary)
+            if (secondary.isNotBlank() && secondary !in this) add(secondary)
+            detected.forEach { if (it.isNotBlank() && it !in this) add(it) }
+        }
+    }
+
+    /** Ordered Whisper models to try if the preferred transcription model fails or hits limits. */
+    fun transcribeCandidates(accurate: Boolean): List<String> {
+        val primary = if (accurate) accurateTranscribeModel else transcribeModel
+        val secondary = if (accurate) transcribeModel else accurateTranscribeModel
+        val detected = if (availableModels.isNotEmpty()) {
+            AiModelSelector.selectForGroq(availableModels).transcribeFallbacks
+        } else {
+            AiModels.transcribe.map { it.first }
+        }
+        return buildList {
+            if (primary.isNotBlank()) add(primary)
+            if (secondary.isNotBlank() && secondary !in this) add(secondary)
+            detected.forEach { if (it.isNotBlank() && it !in this) add(it) }
+        }
+    }
+}
+
+fun aiConfig(prefs: Preferences): AiConfig {
+    val provider = AiProviders.of(prefs[AiPrefs.ProviderKey] ?: AiProviders.Groq.id)
+    val base = AiProviders.baseUrl(provider, prefs[AiPrefs.BaseUrlKey].orEmpty())
+    val chat = prefs[AiPrefs.ChatModelKey].orEmpty().ifBlank { provider.chatModel.ifBlank { AiProviders.Groq.chatModel } }
+    val fast = prefs[AiPrefs.FastModelKey].orEmpty().ifBlank { chat }
+    val transcribe = prefs[AiPrefs.TranscribeModelKey].orEmpty().ifBlank { provider.transcribeModel.ifBlank { AiProviders.Groq.transcribeModel } }
+    val accurateTranscribe = prefs[AiPrefs.AccurateTranscribeModelKey].orEmpty().ifBlank {
+        if (provider.isGroq) "whisper-large-v3" else transcribe
+    }
+    val cachedModels = prefs[AiPrefs.ModelsCacheKey].orEmpty()
+        .split(',')
+        .map { it.trim() }
+        .filter { it.isNotBlank() }
+    val consent = prefs[AiPrefs.ConsentKey] ?: false
+    val enabled = prefs[AiPrefs.EnabledKey] ?: consent
+    return AiConfig(
+        enabled = enabled,
+        provider = provider,
+        baseUrl = base,
+        chatModel = chat,
+        fastModel = fast,
+        transcribeModel = transcribe,
+        accurateTranscribeModel = accurateTranscribe,
+        availableModels = cachedModels,
+        temperature = prefs[AiPrefs.TemperatureKey] ?: AiPrefs.DefaultTemperature,
+        consent = consent,
+        djLevel = DjIntervention.of(prefs[AiPrefs.DjLevelKey]),
+        budget = prefs[AiPrefs.BudgetKey] ?: AiPrefs.DefaultBudget,
+        connectionState = prefs[AiPrefs.ConnectionStateKey] ?: if (enabled && consent) AiPrefs.StateConnected else AiPrefs.StateDisconnected,
+        connectionDetail = prefs[AiPrefs.ConnectionDetailKey].orEmpty(),
+        spokenTargetLanguage = prefs[AiPrefs.SpokenTargetLangKey].orEmpty().ifBlank { "Spanish" },
+    )
+}
+
+suspend fun Context.aiConfig(): AiConfig = aiConfig(dataStore.data.first())
+
+/** the AI key is the same Android Keystore sealed key lyrics translation uses */
+suspend fun Context.aiKey(): String = dataStore.data.first()[com.mochyy.mochymusic.constants.OpenRouterApiKey].orEmpty()
+
+/** a reply, either plain text or the JSON the feature asked for */
+data class AiMessage(val role: String, val content: String) {
+    companion object {
+        fun system(text: String) = AiMessage("system", text)
+        fun user(text: String) = AiMessage("user", text)
+        fun assistant(text: String) = AiMessage("assistant", text)
+    }
+}
+
+/** forgiving readers for what a model sends back: fences, prose around the JSON, stray commas */
+object AiJson {
+    fun text(raw: String): String = raw.trim().removePrefix("```json").removePrefix("```").removeSuffix("```").trim()
+
+    fun objectOf(raw: String): JSONObject? {
+        val clean = text(raw)
+        val start = clean.indexOf('{')
+        val end = clean.lastIndexOf('}')
+        if (start < 0 || end <= start) return null
+        return runCatching { JSONObject(clean.substring(start, end + 1)) }.getOrNull()
+    }
+
+    fun arrayOf(raw: String): JSONArray? {
+        val clean = text(raw)
+        val start = clean.indexOf('[')
+        val end = clean.lastIndexOf(']')
+        if (start < 0 || end <= start) return null
+        return runCatching { JSONArray(clean.substring(start, end + 1)) }.getOrNull()
+    }
+
+    /** ids out of [{"id": "abc"}, "abc", ...] */
+    fun ids(raw: String): List<String> {
+        val array = arrayOf(raw) ?: return emptyList()
+        val out = ArrayList<String>(array.length())
+        for (i in 0 until array.length()) {
+            when (val item = array.opt(i)) {
+                is String -> out += item
+                is JSONObject -> (item.optString("id").ifBlank { item.optString("songId") }).takeIf { it.isNotBlank() }?.let(out::add)
+            }
+        }
+        return out
+    }
+
+    fun string(raw: String, key: String): String? = objectOf(raw)?.optString(key)?.takeIf { it.isNotBlank() }
+}
+
+/** Subtitle generator for SRT, VTT and LRC exports (monolingual or bilingual). */
+object AiSubtitles {
+    enum class Format(val ext: String, val label: String) {
+        SRT("srt", "SRT"),
+        VTT("vtt", "VTT"),
+        LRC("lrc", "LRC"),
+    }
+
+    data class Cue(
+        val startMs: Long,
+        val endMs: Long,
+        val original: String,
+        val translated: String? = null,
+    )
+
+    private val lrcLineRegex = Regex("""^\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?]\s*(.*)$""")
+
+    fun parseCues(rawLyrics: String, translatedLyrics: String? = null): List<Cue> {
+        val origLines = rawLyrics.lines().map { it.trim() }.filter { it.isNotEmpty() }
+        if (origLines.isEmpty()) return emptyList()
+        val transLines = translatedLyrics?.lines()?.map { stripTimestamp(it).trim() }.orEmpty()
+
+        val stamped = origLines.mapIndexed { idx, line ->
+            val match = lrcLineRegex.matchEntire(line)
+            val ms = if (match != null) {
+                val min = match.groupValues[1].toLongOrNull() ?: 0L
+                val sec = match.groupValues[2].toLongOrNull() ?: 0L
+                val fracRaw = match.groupValues[3]
+                val fracMs = when (fracRaw.length) {
+                    0 -> 0L
+                    1 -> (fracRaw.toLongOrNull() ?: 0L) * 100L
+                    2 -> (fracRaw.toLongOrNull() ?: 0L) * 10L
+                    else -> fracRaw.take(3).toLongOrNull() ?: 0L
+                }
+                min * 60_000L + sec * 1_000L + fracMs
+            } else {
+                idx * 3_500L
+            }
+            val text = match?.groupValues?.get(4)?.trim() ?: line
+            val translated = transLines.getOrNull(idx)?.takeIf { it.isNotBlank() && !it.equals(text, ignoreCase = true) }
+            Triple(ms, text, translated)
+        }
+
+        return stamped.mapIndexed { idx, (start, text, translated) ->
+            val nextStart = stamped.getOrNull(idx + 1)?.first
+            val end = if (nextStart != null && nextStart > start) nextStart else start + 3_500L
+            Cue(startMs = start, endMs = end, original = text, translated = translated)
+        }
+    }
+
+    fun format(rawLyrics: String, translatedLyrics: String?, format: Format): String {
+        val cues = parseCues(rawLyrics, translatedLyrics)
+        if (cues.isEmpty()) return ""
+        return when (format) {
+            Format.SRT -> buildString {
+                cues.forEachIndexed { idx, cue ->
+                    append(idx + 1).append('\n')
+                    append(srtTime(cue.startMs)).append(" --> ").append(srtTime(cue.endMs)).append('\n')
+                    append(cue.original)
+                    if (!cue.translated.isNullOrBlank()) append('\n').append(cue.translated)
+                    append("\n\n")
+                }
+            }.trimEnd()
+
+            Format.VTT -> buildString {
+                append("WEBVTT\n\n")
+                cues.forEach { cue ->
+                    append(vttTime(cue.startMs)).append(" --> ").append(vttTime(cue.endMs)).append('\n')
+                    append(cue.original)
+                    if (!cue.translated.isNullOrBlank()) append('\n').append(cue.translated)
+                    append("\n\n")
+                }
+            }.trimEnd()
+
+            Format.LRC -> buildString {
+                cues.forEach { cue ->
+                    append(lrcTime(cue.startMs)).append(' ').append(cue.original)
+                    if (!cue.translated.isNullOrBlank()) append(" / ").append(cue.translated)
+                    append('\n')
+                }
+            }.trimEnd()
+        }
+    }
+
+    private fun stripTimestamp(line: String): String =
+        lrcLineRegex.matchEntire(line.trim())?.groupValues?.get(4) ?: line
+
+    private fun srtTime(ms: Long): String {
+        val total = ms.coerceAtLeast(0L)
+        val hours = total / 3_600_000
+        val minutes = (total / 60_000) % 60
+        val seconds = (total / 1_000) % 60
+        val millis = total % 1_000
+        return String.format(Locale.US, "%02d:%02d:%02d,%03d", hours, minutes, seconds, millis)
+    }
+
+    private fun vttTime(ms: Long): String = srtTime(ms).replace(',', '.')
+
+    private fun lrcTime(ms: Long): String {
+        val total = ms.coerceAtLeast(0L)
+        val minutes = total / 60_000
+        val seconds = (total / 1_000) % 60
+        val centis = (total % 1_000) / 10
+        return String.format(Locale.US, "[%02d:%02d.%02d]", minutes, seconds, centis)
+    }
+}
+
+/** a natural-language search turned into something the local library can answer */
+data class AiSearchSpec(
+    val keywords: List<String> = emptyList(),
+    val genres: List<String> = emptyList(),
+    val moods: List<String> = emptyList(),
+    val bpmMin: Int? = null,
+    val bpmMax: Int? = null,
+    val yearFrom: Int? = null,
+    val yearTo: Int? = null,
+    val explanation: String? = null,
+) {
+    fun isEmpty(): Boolean = keywords.isEmpty() && genres.isEmpty() && moods.isEmpty() && bpmMin == null && bpmMax == null && yearFrom == null && yearTo == null
+
+    companion object {
+        fun parse(raw: String): AiSearchSpec {
+            val json = AiJson.objectOf(raw) ?: return AiSearchSpec(keywords = AiJson.text(raw).split(',').map { it.trim() }.filter { it.isNotEmpty() }, explanation = null)
+            fun listOf(key: String): List<String> {
+                val array = json.optJSONArray(key) ?: return emptyList()
+                return (0 until array.length()).mapNotNull { array.optString(it).takeIf { s -> s.isNotBlank() } }
+            }
+            fun intOf(key: String): Int? = if (json.has(key) && !json.isNull(key)) json.optInt(key).takeIf { it > 0 } else null
+            return AiSearchSpec(
+                keywords = listOf("keywords") + listOf("artists"),
+                genres = listOf("genres"),
+                moods = listOf("moods"),
+                bpmMin = intOf("bpmMin"),
+                bpmMax = intOf("bpmMax"),
+                yearFrom = intOf("yearFrom"),
+                yearTo = intOf("yearTo"),
+                explanation = json.optString("explanation").takeIf { it.isNotBlank() },
+            )
+        }
+    }
+}
+
+/** the daily request budget, so a runaway loop can't burn a free tier in one evening */
+class AiBudget(private val context: Context) {
+    private val mutex = Mutex()
+    private val dayFormat = DateTimeFormatter.ISO_LOCAL_DATE
+
+    suspend fun used(): Pair<Int, Int> = mutex.withLock {
+        val prefs = context.dataStore.data.first()
+        val today = LocalDate.now().format(dayFormat)
+        val used = if (prefs[AiPrefs.DayKey] == today) prefs[AiPrefs.RequestsKey] ?: 0 else 0
+        used to (prefs[AiPrefs.BudgetKey] ?: AiPrefs.DefaultBudget)
+    }
+
+    suspend fun allow(cost: Int = 1): Boolean {
+        val (used, budget) = used()
+        return budget <= 0 || used + cost <= budget
+    }
+
+    suspend fun record(cost: Int = 1) = mutex.withLock {
+        val today = LocalDate.now().format(dayFormat)
+        context.dataStore.edit { prefs ->
+            val used = if (prefs[AiPrefs.DayKey] == today) prefs[AiPrefs.RequestsKey] ?: 0 else 0
+            prefs[AiPrefs.DayKey] = today
+            prefs[AiPrefs.RequestsKey] = used + cost
+        }
+    }
+}
+
+/** one request at a time with a small gap, which keeps a fast tap-tap-tap from tripping a rate limit */
+object AiRateGate {
+    private val mutex = Mutex()
+    private var lastAt = 0L
+    const val MinGapMs = 350L
+
+    suspend fun pass() = mutex.withLock {
+        val wait = (lastAt + MinGapMs) - System.currentTimeMillis()
+        if (wait > 0) delay(wait)
+        lastAt = System.currentTimeMillis()
+    }
+}
+
+/** the words a voice command starts with, mapped to what the player should do */
+enum class AiVoiceAction {
+    Play, Pause, Resume, Next, Previous, Shuffle, Like,
+    Party, Gym, Focus, Relax, Drive,
+    Karaoke, Translate, Recommend,
+    Ask, Unknown,
+}
+
+object AiVoiceCommands {
+    private val ignore = setOf("hey", "ok", "okay", "oye", "please", "por", "favor", "edu", "edutube", "mochy", "a", "el", "la", "modo")
+
+    /** strips the wake words and reads the first verb; the rest stays the query for a play command */
+    fun parse(heard: String): Pair<AiVoiceAction, String> {
+        val words = heard.trim().lowercase(Locale.ROOT)
+            .replace(Regex("[¿?¡!.,;:]"), " ")
+            .split(Regex("\\s+"))
+            .filter { it.isNotBlank() }
+        val spoken = words.dropWhile { it in ignore }
+        if (spoken.isEmpty()) return AiVoiceAction.Unknown to ""
+        val first = spoken.first()
+
+        fun rest() = spoken.drop(1).joinToString(" ").trim()
+
+        return when {
+            first in setOf("play", "reproduce", "pon", "put", "start", "toca", "ponme") -> {
+                val tail = rest()
+                when {
+                    tail.contains("party") || tail.contains("fiesta") -> AiVoiceAction.Party to ""
+                    tail.contains("gym") || tail.contains("gimnasio") || tail.contains("entrenar") -> AiVoiceAction.Gym to ""
+                    tail.contains("focus") || tail.contains("concentracion") || tail.contains("concentración") || tail.contains("estudiar") -> AiVoiceAction.Focus to ""
+                    tail.contains("relax") || tail.contains("relajar") || tail.contains("dormir") || tail.contains("descanso") -> AiVoiceAction.Relax to ""
+                    tail.contains("drive") || tail.contains("conducir") || tail.contains("coche") || tail.contains("carretera") -> AiVoiceAction.Drive to ""
+                    tail.contains("karaoke") -> AiVoiceAction.Karaoke to ""
+                    else -> AiVoiceAction.Play to tail
+                }
+            }
+            first in setOf("pause", "pausa", "stop", "para", "detente") -> AiVoiceAction.Pause to ""
+            first in setOf("resume", "continue", "continua", "continúa", "sigue", "reanuda") -> AiVoiceAction.Resume to ""
+            first in setOf("next", "siguiente", "skip", "salta") -> AiVoiceAction.Next to ""
+            first in setOf("previous", "anterior", "back", "atras", "atrás") -> AiVoiceAction.Previous to ""
+            first in setOf("shuffle", "aleatorio", "mezcla") -> AiVoiceAction.Shuffle to ""
+            first in setOf("like", "favorito", "me", "gusta") -> AiVoiceAction.Like to ""
+            first in setOf("party", "fiesta") -> AiVoiceAction.Party to ""
+            first in setOf("gym", "gimnasio", "entrenar") -> AiVoiceAction.Gym to ""
+            first in setOf("focus", "concentracion", "concentración", "estudiar", "trabajo") -> AiVoiceAction.Focus to ""
+            first in setOf("relax", "relajar", "dormir", "descanso") -> AiVoiceAction.Relax to ""
+            first in setOf("drive", "conducir", "carretera", "viaje") -> AiVoiceAction.Drive to ""
+            first in setOf("karaoke") -> AiVoiceAction.Karaoke to ""
+            first in setOf("translate", "traduce", "traducir") -> AiVoiceAction.Translate to rest()
+            first in setOf("recommend", "recomienda", "recomiéndame", "sugiere") -> AiVoiceAction.Recommend to rest()
+            heard.trim().endsWith("?") -> AiVoiceAction.Ask to heard.trim()
+            else -> AiVoiceAction.Ask to heard.trim()
+        }
+    }
+}
+
+/** a song as the assistant sees it: small enough to put 150 of them in a prompt */
+data class AiTrack(
+    val id: String,
+    val title: String,
+    val artist: String,
+    val genre: String?,
+    val year: Int?,
+    val durationMs: Long,
+    val bpm: Float?,
+    val key: String?,
+    val energy: Float,
+    val liked: Boolean,
+    val playedMs: Long,
+    val addedMs: Long,
+) {
+    /** the one-line form the playlist prompts list candidates in */
+    fun line(): String = buildString {
+        append(id); append(" | "); append(title.take(90)); append(" | "); append(artist.take(60))
+        append(" | "); append(genre.orEmpty().take(40).ifBlank { "-" })
+        append(" | "); append(bpm?.let { it.toInt().toString() } ?: "-")
+        append(" | "); append(key.orEmpty().ifBlank { "-" })
+        append(" | "); append((energy * 100).toInt())
+    }
+}
