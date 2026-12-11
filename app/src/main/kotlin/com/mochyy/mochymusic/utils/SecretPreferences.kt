@@ -16,6 +16,8 @@ import com.mochyy.mochymusic.constants.LibreFmSessionKey
 import com.mochyy.mochymusic.constants.ListenBrainzTokenKey
 import com.mochyy.mochymusic.constants.MonochromePlaybackApiTokenKey
 import com.mochyy.mochymusic.constants.MonochromeTurnstileJwtKey
+import com.mochyy.mochymusic.constants.GeminiApiKey
+import com.mochyy.mochymusic.constants.GroqApiKey
 import com.mochyy.mochymusic.constants.OpenRouterApiKey
 import com.mochyy.mochymusic.constants.ProxyPasswordKey
 import com.mochyy.mochymusic.constants.TurnstileBypassTokenKey
@@ -66,6 +68,8 @@ class SecretPreferences(private val raw: DataStore<Preferences>) : DataStore<Pre
             LibreFmSessionKey,
             ListenBrainzTokenKey,
             OpenRouterApiKey,
+            GroqApiKey,
+            GeminiApiKey,
             DeeplApiKey,
             MonochromePlaybackApiTokenKey,
             MonochromeTurnstileJwtKey,

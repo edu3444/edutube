@@ -107,8 +107,8 @@ class AiFusionService @Inject constructor(
 
     // ---------------------------------------------------------------- assistant
 
-    private fun systemPrompt(library: List<Song>, nowPlaying: String?): String = buildString {
-        append("You are EduTube's built-in music assistant on the user's phone, powered by Groq. You know their library and the app's features. ")
+    private fun systemPrompt(library: List<Song>, nowPlaying: String?, providerLabel: String = "Groq"): String = buildString {
+        append("You are EduTube's built-in music assistant on the user's phone, powered by $providerLabel. You know their library and the app's features. ")
         append("Answer in the user's language, in plain text, short and useful (under 140 words unless they ask for a list). ")
         append("Never invent songs, artists, albums, BPM values or lyrics: when you don't know, say so. ")
         append("The user can start a playlist, a DJ set, personalized recommendations, artist info, lyrics analysis, bilingual translation, karaoke or voice translation directly from this screen. ")
@@ -124,8 +124,9 @@ class AiFusionService @Inject constructor(
 
     suspend fun assistant(question: String, history: List<AiMessage>, nowPlaying: String?, library: List<Song>? = null): Result<String> {
         val lib = library ?: this.library()
+        val providerLabel = runCatching { context.aiConfig().provider.label }.getOrDefault("Groq")
         val turns = (history.takeLast(10) + AiMessage.user(question))
-        return client.ask(systemPrompt(lib, nowPlaying), turns, maxTokens = 900)
+        return client.ask(systemPrompt(lib, nowPlaying, providerLabel), turns, maxTokens = 900)
     }
 
     // ---------------------------------------------------------------- search

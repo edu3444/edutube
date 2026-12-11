@@ -53,6 +53,42 @@ class AiFusionTest {
         assertEquals("whisper-large-v4", selected.accurateTranscribeModel)
     }
 
+    // -- Gemini automatic model selection ---------------------------------------------------
+
+    @Test
+    fun `gemini model selector strips prefix, chooses optimal models, and filters non-chat`() {
+        val liveGeminiModels = listOf(
+            "models/text-embedding-004",
+            "models/imagen-3.0-generate-002",
+            "models/veo-2.0-generate-001",
+            "models/aqa",
+            "models/gemini-2.5-flash-preview-tts",
+            "models/gemini-2.0-flash",
+            "models/gemini-2.5-flash-lite",
+            "models/gemini-2.5-flash",
+            "models/gemini-2.5-pro",
+        )
+        val selected = AiModelSelector.selectForGemini(liveGeminiModels)
+        assertEquals("gemini-2.5-flash", selected.chatModel)
+        assertEquals("gemini-2.5-flash-lite", selected.fastModel)
+        assertEquals("gemini-2.5-flash", selected.transcribeModel)
+        assertTrue(selected.chatFallbacks.contains("gemini-2.5-pro"))
+        assertFalse(selected.chatFallbacks.contains("text-embedding-004"))
+        assertFalse(selected.chatFallbacks.contains("imagen-3.0-generate-002"))
+        assertFalse(selected.chatFallbacks.contains("veo-2.0-generate-001"))
+        assertFalse(selected.chatFallbacks.contains("aqa"))
+        assertFalse(selected.chatFallbacks.contains("gemini-2.5-flash-preview-tts"))
+    }
+
+    @Test
+    fun `gemini model selector gracefully handles future gemini models`() {
+        val futureModels = listOf("models/gemini-3.5-flash")
+        val selected = AiModelSelector.selectForGemini(futureModels)
+        assertEquals("gemini-3.5-flash", selected.chatModel)
+        assertEquals("gemini-3.5-flash", selected.fastModel)
+        assertEquals("gemini-3.5-flash", selected.transcribeModel)
+    }
+
     // -- Subtitles (SRT / VTT / LRC) --------------------------------------------------------
 
     @Test

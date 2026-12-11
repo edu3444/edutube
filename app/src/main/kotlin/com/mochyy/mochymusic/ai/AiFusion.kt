@@ -10,6 +10,9 @@ import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.mochyy.mochymusic.constants.GeminiApiKey
+import com.mochyy.mochymusic.constants.GroqApiKey
+import com.mochyy.mochymusic.constants.OpenRouterApiKey
 import com.mochyy.mochymusic.utils.dataStore
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -34,10 +37,13 @@ data class AiProvider(
     val keyPage: String,
 ) {
     val isGroq: Boolean get() = id == "groq"
+    val isGemini: Boolean get() = id == "gemini"
 }
 
 object AiProviders {
     const val GROQ_BASE_URL = "https://api.groq.com/openai/v1"
+    const val GEMINI_OPENAI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
+    const val GEMINI_NATIVE_BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
 
     val Groq = AiProvider(
         id = "groq",
@@ -47,6 +53,14 @@ object AiProviders {
         transcribeModel = "whisper-large-v3-turbo",
         keyPage = "https://console.groq.com/keys",
     )
+    val Gemini = AiProvider(
+        id = "gemini",
+        label = "Google Gemini",
+        baseUrl = GEMINI_OPENAI_BASE_URL,
+        chatModel = "gemini-2.5-flash",
+        transcribeModel = "gemini-2.5-flash",
+        keyPage = "https://aistudio.google.com/apikey",
+    )
     val OpenAI = AiProvider("openai", "OpenAI", "https://api.openai.com/v1", "gpt-4o-mini", "whisper-1", "https://platform.openai.com/api-keys")
     val OpenRouter = AiProvider("openrouter", "OpenRouter", "https://openrouter.ai/api/v1", "openai/gpt-4o-mini", "whisper-1", "https://openrouter.ai/keys")
     val Mistral = AiProvider("mistral", "Mistral", "https://api.mistral.ai/v1", "mistral-small-latest", "whisper-large-v3", "https://console.mistral.ai/api-keys")
@@ -54,7 +68,7 @@ object AiProviders {
     /** a proxy the user runs themselves: the address is typed in settings and must be https */
     val Custom = AiProvider("custom", "Custom / proxy", "", "", "", "")
 
-    val all = listOf(Groq, OpenAI, OpenRouter, Mistral, Custom)
+    val all = listOf(Groq, Gemini, OpenAI, OpenRouter, Mistral, Custom)
 
     fun of(id: String?): AiProvider = all.firstOrNull { it.id == id } ?: Groq
 
@@ -80,9 +94,16 @@ object AiModels {
         "whisper-large-v3" to "Higher accuracy transcription for songs and speech",
     )
 
+    val geminiChat = listOf(
+        "gemini-2.5-flash" to "Fast multimodal model, ideal for assistant, lyrics, DJ and voice",
+        "gemini-2.5-pro" to "Deepest reasoning for complex analysis",
+        "gemini-2.5-flash-lite" to "Ultra-fast, lightweight model for search and quick tasks",
+        "gemini-2.0-flash" to "Stable fast fallback model",
+    )
+
     fun isAudio(model: String): Boolean = model.contains("whisper", ignoreCase = true)
 
-    fun labelOf(model: String): String = (chat + transcribe).firstOrNull { it.first == model }?.second ?: model
+    fun labelOf(model: String): String = (chat + transcribe + geminiChat).firstOrNull { it.first == model }?.second ?: model
 }
 
 /** Automatic model routing and fallback selection from the provider's live /models list. */
@@ -181,6 +202,89 @@ object AiModelSelector {
             transcribeFallbacks = transcribeFastChain,
         )
     }
+
+    private val preferredGeminiChat = listOf(
+        "gemini-2.5-flash",
+        "gemini-2.5-pro",
+        "gemini-2.5-flash-lite",
+        "gemini-2.0-flash",
+        "gemini-2.0-flash-lite",
+        "gemini-1.5-flash",
+        "gemini-1.5-pro",
+    )
+
+    private val preferredGeminiFast = listOf(
+        "gemini-2.5-flash-lite",
+        "gemini-2.5-flash",
+        "gemini-2.0-flash-lite",
+        "gemini-2.0-flash",
+        "gemini-1.5-flash",
+    )
+
+    private val preferredGeminiAudio = listOf(
+        "gemini-2.5-flash",
+        "gemini-2.0-flash",
+        "gemini-2.5-pro",
+        "gemini-1.5-flash",
+    )
+
+    private val geminiExcludedTokens = listOf(
+        "embedding",
+        "aqa",
+        "imagen",
+        "veo",
+        "lyria",
+        "tts",
+        "bison",
+        "gecko",
+        "learnlm",
+        "robotics",
+        "computer-use",
+        "live",
+        "native-audio-dialog",
+        "exp-image-generation",
+        "image-generation",
+        "image-preview",
+    )
+
+    fun normalizeGeminiModelId(raw: String): String = raw.trim().removePrefix("models/")
+
+    fun isGeminiChatCandidate(id: String): Boolean {
+        val lower = normalizeGeminiModelId(id).lowercase(Locale.ROOT)
+        if (!lower.startsWith("gemini")) return false
+        return geminiExcludedTokens.none { lower.contains(it) }
+    }
+
+    /**
+     * Picks the best available Gemini models from GET /v1beta/models for chat, fast lookups,
+     * and native multimodal audio transcription, plus ordered fallback chains.
+     */
+    fun selectForGemini(available: List<String>): SelectedAiModels {
+        val pool = available.map(::normalizeGeminiModelId).filter(::isGeminiChatCandidate).distinct()
+
+        fun rank(preferences: List<String>, defaultModel: String): List<String> {
+            val ranked = LinkedHashSet<String>()
+            preferences.forEach { pref ->
+                pool.firstOrNull { it.equals(pref, ignoreCase = true) }?.let { ranked += it }
+            }
+            pool.forEach { ranked += it }
+            if (ranked.isEmpty()) ranked += defaultModel
+            return ranked.toList()
+        }
+
+        val chatChain = rank(preferredGeminiChat, AiProviders.Gemini.chatModel)
+        val fastChain = rank(preferredGeminiFast, chatChain.first())
+        val audioChain = rank(preferredGeminiAudio, chatChain.first())
+
+        return SelectedAiModels(
+            chatModel = chatChain.first(),
+            fastModel = fastChain.first(),
+            transcribeModel = audioChain.first(),
+            accurateTranscribeModel = chatChain.first(),
+            chatFallbacks = chatChain,
+            transcribeFallbacks = audioChain,
+        )
+    }
 }
 
 /**
@@ -202,6 +306,14 @@ object AiPrefs {
     val ConnectionStateKey = stringPreferencesKey("aiFusionConnectionState")
     val ConnectionDetailKey = stringPreferencesKey("aiFusionConnectionDetail")
     val LastValidatedAtKey = longPreferencesKey("aiFusionLastValidatedAt")
+    val GeminiEnabledKey = booleanPreferencesKey("aiFusionGeminiEnabled")
+    val GeminiChatModelKey = stringPreferencesKey("aiFusionGeminiChatModel")
+    val GeminiFastModelKey = stringPreferencesKey("aiFusionGeminiFastModel")
+    val GeminiTranscribeModelKey = stringPreferencesKey("aiFusionGeminiTranscribeModel")
+    val GeminiModelsCacheKey = stringPreferencesKey("aiFusionGeminiModelsCache")
+    val GeminiConnectionStateKey = stringPreferencesKey("aiFusionGeminiConnectionState")
+    val GeminiConnectionDetailKey = stringPreferencesKey("aiFusionGeminiConnectionDetail")
+    val GeminiLastValidatedAtKey = longPreferencesKey("aiFusionGeminiLastValidatedAt")
     val SpokenTargetLangKey = stringPreferencesKey("aiFusionSpokenTargetLang")
     val DayKey = stringPreferencesKey("aiFusionDay")
     val RequestsKey = intPreferencesKey("aiFusionRequests")
@@ -252,10 +364,13 @@ data class AiConfig(
     fun chatCandidates(preferFast: Boolean): List<String> {
         val primary = if (preferFast) fastModel else chatModel
         val secondary = if (preferFast) chatModel else fastModel
-        val detected = if (availableModels.isNotEmpty()) {
-            AiModelSelector.selectForGroq(availableModels).chatFallbacks
-        } else {
-            AiModels.chat.map { it.first }
+        val detected = when {
+            provider.isGemini && availableModels.isNotEmpty() ->
+                AiModelSelector.selectForGemini(availableModels).chatFallbacks
+            provider.isGemini -> AiModels.geminiChat.map { it.first }
+            availableModels.isNotEmpty() ->
+                AiModelSelector.selectForGroq(availableModels).chatFallbacks
+            else -> AiModels.chat.map { it.first }
         }
         return buildList {
             if (primary.isNotBlank()) add(primary)
@@ -264,14 +379,17 @@ data class AiConfig(
         }
     }
 
-    /** Ordered Whisper models to try if the preferred transcription model fails or hits limits. */
+    /** Ordered audio/Whisper models to try if the preferred transcription model fails or hits limits. */
     fun transcribeCandidates(accurate: Boolean): List<String> {
         val primary = if (accurate) accurateTranscribeModel else transcribeModel
         val secondary = if (accurate) transcribeModel else accurateTranscribeModel
-        val detected = if (availableModels.isNotEmpty()) {
-            AiModelSelector.selectForGroq(availableModels).transcribeFallbacks
-        } else {
-            AiModels.transcribe.map { it.first }
+        val detected = when {
+            provider.isGemini && availableModels.isNotEmpty() ->
+                AiModelSelector.selectForGemini(availableModels).transcribeFallbacks
+            provider.isGemini -> AiModels.geminiChat.map { it.first }
+            availableModels.isNotEmpty() ->
+                AiModelSelector.selectForGroq(availableModels).transcribeFallbacks
+            else -> AiModels.transcribe.map { it.first }
         }
         return buildList {
             if (primary.isNotBlank()) add(primary)
@@ -284,18 +402,47 @@ data class AiConfig(
 fun aiConfig(prefs: Preferences): AiConfig {
     val provider = AiProviders.of(prefs[AiPrefs.ProviderKey] ?: AiProviders.Groq.id)
     val base = AiProviders.baseUrl(provider, prefs[AiPrefs.BaseUrlKey].orEmpty())
-    val chat = prefs[AiPrefs.ChatModelKey].orEmpty().ifBlank { provider.chatModel.ifBlank { AiProviders.Groq.chatModel } }
-    val fast = prefs[AiPrefs.FastModelKey].orEmpty().ifBlank { chat }
-    val transcribe = prefs[AiPrefs.TranscribeModelKey].orEmpty().ifBlank { provider.transcribeModel.ifBlank { AiProviders.Groq.transcribeModel } }
-    val accurateTranscribe = prefs[AiPrefs.AccurateTranscribeModelKey].orEmpty().ifBlank {
-        if (provider.isGroq) "whisper-large-v3" else transcribe
+    val chat = if (provider.isGemini) {
+        prefs[AiPrefs.GeminiChatModelKey].orEmpty().ifBlank { AiProviders.Gemini.chatModel }
+    } else {
+        prefs[AiPrefs.ChatModelKey].orEmpty().ifBlank { provider.chatModel.ifBlank { AiProviders.Groq.chatModel } }
     }
-    val cachedModels = prefs[AiPrefs.ModelsCacheKey].orEmpty()
+    val fast = if (provider.isGemini) {
+        prefs[AiPrefs.GeminiFastModelKey].orEmpty().ifBlank { chat }
+    } else {
+        prefs[AiPrefs.FastModelKey].orEmpty().ifBlank { chat }
+    }
+    val transcribe = if (provider.isGemini) {
+        prefs[AiPrefs.GeminiTranscribeModelKey].orEmpty().ifBlank { AiProviders.Gemini.transcribeModel }
+    } else {
+        prefs[AiPrefs.TranscribeModelKey].orEmpty().ifBlank { provider.transcribeModel.ifBlank { AiProviders.Groq.transcribeModel } }
+    }
+    val accurateTranscribe = when {
+        provider.isGemini -> chat
+        provider.isGroq -> prefs[AiPrefs.AccurateTranscribeModelKey].orEmpty().ifBlank { "whisper-large-v3" }
+        else -> transcribe
+    }
+    val rawModels = if (provider.isGemini) prefs[AiPrefs.GeminiModelsCacheKey].orEmpty() else prefs[AiPrefs.ModelsCacheKey].orEmpty()
+    val cachedModels = rawModels
         .split(',')
         .map { it.trim() }
         .filter { it.isNotBlank() }
     val consent = prefs[AiPrefs.ConsentKey] ?: false
-    val enabled = prefs[AiPrefs.EnabledKey] ?: consent
+    val enabled = if (provider.isGemini) {
+        prefs[AiPrefs.GeminiEnabledKey] ?: (prefs[AiPrefs.EnabledKey] ?: consent)
+    } else {
+        prefs[AiPrefs.EnabledKey] ?: consent
+    }
+    val connState = if (provider.isGemini) {
+        prefs[AiPrefs.GeminiConnectionStateKey] ?: if (enabled && consent) AiPrefs.StateConnected else AiPrefs.StateDisconnected
+    } else {
+        prefs[AiPrefs.ConnectionStateKey] ?: if (enabled && consent) AiPrefs.StateConnected else AiPrefs.StateDisconnected
+    }
+    val connDetail = if (provider.isGemini) {
+        prefs[AiPrefs.GeminiConnectionDetailKey].orEmpty()
+    } else {
+        prefs[AiPrefs.ConnectionDetailKey].orEmpty()
+    }
     return AiConfig(
         enabled = enabled,
         provider = provider,
@@ -309,16 +456,38 @@ fun aiConfig(prefs: Preferences): AiConfig {
         consent = consent,
         djLevel = DjIntervention.of(prefs[AiPrefs.DjLevelKey]),
         budget = prefs[AiPrefs.BudgetKey] ?: AiPrefs.DefaultBudget,
-        connectionState = prefs[AiPrefs.ConnectionStateKey] ?: if (enabled && consent) AiPrefs.StateConnected else AiPrefs.StateDisconnected,
-        connectionDetail = prefs[AiPrefs.ConnectionDetailKey].orEmpty(),
+        connectionState = connState,
+        connectionDetail = connDetail,
         spokenTargetLanguage = prefs[AiPrefs.SpokenTargetLangKey].orEmpty().ifBlank { "Spanish" },
     )
 }
 
 suspend fun Context.aiConfig(): AiConfig = aiConfig(dataStore.data.first())
 
-/** the AI key is the same Android Keystore sealed key lyrics translation uses */
-suspend fun Context.aiKey(): String = dataStore.data.first()[com.mochyy.mochymusic.constants.OpenRouterApiKey].orEmpty()
+/** Groq key stored in Android Keystore, falling back to the legacy shared key when Groq was configured earlier. */
+suspend fun Context.groqKey(): String {
+    val prefs = dataStore.data.first()
+    val dedicated = prefs[GroqApiKey].orEmpty()
+    if (dedicated.isNotBlank()) return dedicated
+    val provider = prefs[AiPrefs.ProviderKey].orEmpty()
+    return if (provider.isBlank() || provider == AiProviders.Groq.id) prefs[OpenRouterApiKey].orEmpty() else ""
+}
+
+/** Google Gemini API key stored encrypted in Android Keystore. */
+suspend fun Context.geminiKey(): String = dataStore.data.first()[GeminiApiKey].orEmpty()
+
+/** Returns the active provider's Android Keystore-sealed API key. */
+suspend fun Context.aiKey(): String {
+    val prefs = dataStore.data.first()
+    return when (AiProviders.of(prefs[AiPrefs.ProviderKey] ?: AiProviders.Groq.id).id) {
+        AiProviders.Gemini.id -> prefs[GeminiApiKey].orEmpty()
+        AiProviders.Groq.id -> {
+            val dedicated = prefs[GroqApiKey].orEmpty()
+            if (dedicated.isNotBlank()) dedicated else prefs[OpenRouterApiKey].orEmpty()
+        }
+        else -> prefs[OpenRouterApiKey].orEmpty()
+    }
+}
 
 /** a reply, either plain text or the JSON the feature asked for */
 data class AiMessage(val role: String, val content: String) {

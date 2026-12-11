@@ -50,7 +50,7 @@ internal val SettingsCategoriesCatalog: List<SettingsCategoryDef> = listOf(
 internal fun findSettingsCategory(raw: String): SettingsCategoryDef? {
     val clean = raw.trim().lowercase().replace('-', '_')
     val mapped = when (clean) {
-        "ai", "ia", "groq", "ai_fusion", "edutube_ai", "assistant", "inteligencia_artificial" -> "ai_fusion"
+        "ai", "ia", "groq", "gemini", "google_gemini", "ai_fusion", "edutube_ai", "assistant", "inteligencia_artificial" -> "ai_fusion"
         "audio", "audiolab", "audio_lab" -> "audio_lab"
         "playback", "playback_settings" -> "playback"
         "now_playing", "nowplaying", "now_playing_settings", "lyrics" -> "now_playing"
@@ -138,9 +138,10 @@ internal val LocalizedSettingsPages = mapOf(
 )
 
 internal val SettingsIndex = listOf(
-    // EduTube AI (Groq Plug & Play)
+    // EduTube AI (Groq + Google Gemini Plug & Play)
     SettingsEntry("Groq AI", "EduTube AI", AiFusionSettingsRoute, "groq plug play api key activar inteligencia artificial conectar modelos whisper", R.string.ai_groq_section_title, R.string.ai_settings_category),
-    SettingsEntry("EduTube AI", "EduTube AI", com.mochyy.mochymusic.ui.screens.ai.AiFusionRoute, "ai assistant chat groq gpt oss llama whisper voice command dj playlist mood session mix bpm key energy lyrics translate karaoke song artist info recommend", R.string.ai_title, R.string.ai_settings_category),
+    SettingsEntry("Google Gemini AI", "EduTube AI", AiFusionSettingsRoute, "gemini google ai studio plug play api key activar inteligencia artificial modelos", R.string.ai_gemini_section_title, R.string.ai_settings_category),
+    SettingsEntry("EduTube AI", "EduTube AI", com.mochyy.mochymusic.ui.screens.ai.AiFusionRoute, "ai assistant chat groq gemini gpt oss llama whisper voice command dj playlist mood session mix bpm key energy lyrics translate karaoke song artist info recommend", R.string.ai_title, R.string.ai_settings_category),
     SettingsEntry("AI provider", "EduTube AI", AiFusionSettingsRoute, "provider groq openai openrouter mistral proxy server base url endpoint", R.string.ai_fusion_provider, R.string.ai_settings_category),
     SettingsEntry("AI key", "EduTube AI", AiFusionSettingsRoute, "api key token secret groq console credential keystore", R.string.ai_fusion_api_key, R.string.ai_settings_category),
     SettingsEntry("AI chat model", "EduTube AI", AiFusionSettingsRoute, "model gpt oss 20b 120b llama versatile instant list models", R.string.ai_chat_model, R.string.ai_settings_category),

@@ -56,6 +56,7 @@ import com.mochyy.mochymusic.ai.AiConversation
 import com.mochyy.mochymusic.ai.AiFusionService
 import com.mochyy.mochymusic.ai.AiMessage
 import com.mochyy.mochymusic.ai.AiPrefs
+import com.mochyy.mochymusic.ai.AiProviders
 import com.mochyy.mochymusic.ai.AiSubtitles
 import com.mochyy.mochymusic.ai.AiTurn
 import com.mochyy.mochymusic.ai.AiVoiceAction
@@ -106,6 +107,9 @@ fun AiFusionScreen(navController: NavController) {
     val scope = rememberCoroutineScope()
 
     val (spokenLang, onSpokenLang) = rememberPreference(AiPrefs.SpokenTargetLangKey, "Spanish")
+    val (providerId) = rememberPreference(AiPrefs.ProviderKey, AiProviders.Groq.id)
+    val activeProvider = remember(providerId) { AiProviders.of(providerId) }
+    val engineBadge = if (activeProvider.isGemini) "GEMINI" else activeProvider.label.uppercase(Locale.getDefault())
 
     var conversation by remember { mutableStateOf(history.newConversation()) }
     var turns by remember { mutableStateOf<List<AiTurn>>(emptyList()) }
@@ -485,7 +489,7 @@ fun AiFusionScreen(navController: NavController) {
         onBack = { navController.navigateUp() },
         titleBadge = {
             Text(
-                text = "GROQ",
+                text = engineBadge,
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary,
@@ -668,6 +672,7 @@ fun AiFusionScreen(navController: NavController) {
         for (turn in turns.takeLast(20)) {
             TurnBubble(
                 turn = turn,
+                defaultAction = "$engineBadge AI",
                 onSpeak = { speech.speak(turn.text, spokenLang) },
             )
         }
@@ -866,7 +871,7 @@ private fun ModeChip(label: String, selected: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun TurnBubble(turn: AiTurn, onSpeak: () -> Unit) {
+private fun TurnBubble(turn: AiTurn, defaultAction: String, onSpeak: () -> Unit) {
     val fromUser = turn.role == "user"
     Row(
         modifier = Modifier
@@ -887,7 +892,7 @@ private fun TurnBubble(turn: AiTurn, onSpeak: () -> Unit) {
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         Text(
-                            text = (turn.action ?: "GROQ AI").uppercase(Locale.getDefault()),
+                            text = (turn.action ?: defaultAction).uppercase(Locale.getDefault()),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary,
