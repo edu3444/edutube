@@ -679,4 +679,7 @@
     <string name="torrent_delete_title">Remove torrent?</string>
     <string name="torrent_delete_with_files">Delete files</string>
     <string name="torrent_delete_keep_files">Keep files</string>
+    <string name="edustem_title">EduStem Studio</string>
+    <string name="edustem_no_track">No track playing</string>
+    <string name="edustem_play_hint">Play any song in EduTube to mix its 6 stems live</string>
 </resources>

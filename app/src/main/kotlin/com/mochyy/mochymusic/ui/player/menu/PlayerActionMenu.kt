@@ -587,6 +587,15 @@ fun PlayerActionMenu(
                             onOpenRoute(com.mochyy.mochymusic.ui.screens.torrent.TorrentRoute)
                         },
                     )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    MenuRow(
+                        icon = R.drawable.equalizer,
+                        title = stringResource(R.string.edustem_title),
+                        onClick = {
+                            onDismiss()
+                            onOpenRoute(com.mochyy.mochymusic.ui.screens.stems.EduStemStudioRoute)
+                        },
+                    )
                 }
 
                 Spacer(modifier = Modifier.height(SectionGap))

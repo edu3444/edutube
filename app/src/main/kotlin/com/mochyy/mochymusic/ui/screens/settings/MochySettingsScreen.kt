@@ -346,6 +346,13 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                         )
 
                         CategoryBubble(
+                            title = stringResource(R.string.edustem_title),
+                            iconRes = R.drawable.equalizer,
+                            selected = selected == com.mochyy.mochymusic.ui.screens.stems.EduStemStudioRoute,
+                            onClick = { open(com.mochyy.mochymusic.ui.screens.stems.EduStemStudioRoute) }
+                        )
+
+                        CategoryBubble(
                             title = stringResource(R.string.settings_audio_lab_category),
                             iconRes = R.drawable.equalizer,
                             selected = selected == "audio_lab",

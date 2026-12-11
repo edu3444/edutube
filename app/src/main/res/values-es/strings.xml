@@ -619,4 +619,7 @@
     <string name="torrent_delete_title">¿Eliminar torrent?</string>
     <string name="torrent_delete_with_files">Borrar archivos</string>
     <string name="torrent_delete_keep_files">Conservar archivos</string>
+    <string name="edustem_title">EduStem Studio</string>
+    <string name="edustem_no_track">Ninguna canción sonando</string>
+    <string name="edustem_play_hint">Reproduce cualquier canción en EduTube para mezclar sus 6 pistas en vivo</string>
 </resources>

@@ -344,6 +344,9 @@ class MusicService :
     @Inject
     lateinit var audioFx: AudioFxService
 
+    @Inject
+    lateinit var eduStemEngine: com.mochyy.mochymusic.stems.EduStemEngine
+
     // speed and pitch kept for single songs, over audio lab's for everything else
     @Inject
     lateinit var songTuning: SongTuning
@@ -4733,7 +4736,10 @@ class MusicService :
                         .setEnableAudioTrackPlaybackParams(true)
                         .setAudioProcessorChain(
                             DefaultAudioSink.DefaultAudioProcessorChain(
-                                arrayOf(chainProcessor),
+                                arrayOf(
+                                    chainProcessor,
+                                    com.mochyy.mochymusic.stems.EduStemAudioProcessor(eduStemEngine),
+                                ),
                                 SilenceSkippingAudioProcessor(2_000_000, 20_000, 256),
                                 SonicAudioProcessor(),
                             ),

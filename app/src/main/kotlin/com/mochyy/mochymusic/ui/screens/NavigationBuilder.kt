@@ -562,6 +562,10 @@ fun NavGraphBuilder.navigationBuilder(
         com.mochyy.mochymusic.ui.screens.torrent.TorrentScreen(navController = navController)
     }
 
+    composable(com.mochyy.mochymusic.ui.screens.stems.EduStemStudioRoute) {
+        com.mochyy.mochymusic.ui.screens.stems.EduStemStudioScreen(navController = navController)
+    }
+
     composable("audio_fx") {
         com.mochyy.mochymusic.ui.screens.audiolab.AudioFxScreen(navController = navController)
     }
