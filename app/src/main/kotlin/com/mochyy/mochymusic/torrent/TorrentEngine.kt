@@ -17,6 +17,7 @@ import kotlinx.coroutines.withContext
 import org.libtorrent4j.AlertListener
 import org.libtorrent4j.SessionHandle
 import org.libtorrent4j.SessionManager
+import org.libtorrent4j.Sha1Hash
 import org.libtorrent4j.TorrentFlags
 import org.libtorrent4j.TorrentHandle
 import org.libtorrent4j.TorrentInfo
@@ -37,8 +38,13 @@ class TorrentEngine @Inject constructor(
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val session = SessionManager()
-    private val handles = ConcurrentHashMap<String, TorrentHandle>()
+
+    // IMPORTANT: Never cache TorrentHandle from AlertListener across calls!
+    // libtorrent4j frees alert-backed C++ torrent_handle memory when alert() returns.
+    // We store ONLY 40-char hex info-hashes and resolve fresh Java-owned handles via session.find().
+    private val knownHashes = ConcurrentHashMap.newKeySet<String>()
     private val magnetNames = ConcurrentHashMap<String, String>()
+    private val sessionLock = Any()
 
     private val _torrents = MutableStateFlow<List<TorrentItem>>(emptyList())
     val torrents: StateFlow<List<TorrentItem>> = _torrents.asStateFlow()
@@ -51,7 +57,6 @@ class TorrentEngine @Inject constructor(
 
     private var pollJob: Job? = null
     private var restored = false
-    private val startLock = Any()
 
     val downloadDir: File
         get() {
@@ -73,22 +78,32 @@ class TorrentEngine @Inject constructor(
 
         override fun alert(alert: Alert<*>) {
             val torrentAlert = alert as? TorrentAlert<*> ?: return
-            val handle = runCatching { torrentAlert.handle() }.getOrNull() ?: return
-            val hash = runCatching { handle.infoHash().toHex().lowercase(Locale.ROOT) }.getOrNull() ?: return
+            // Extract ONLY the immutable hex string while inside alert(); never keep the handle!
+            val hash = runCatching {
+                val h = torrentAlert.handle()
+                if (h != null && h.isValid) h.infoHash().toHex().lowercase(Locale.ROOT) else null
+            }.getOrNull() ?: return
+
+            if (hash.length != 40) return
+
             when (alert.type()) {
                 AlertType.ADD_TORRENT, AlertType.METADATA_RECEIVED -> {
-                    if (handle.isValid) {
-                        handles[hash] = handle
-                        runCatching { handle.setFlags(TorrentFlags.SEQUENTIAL_DOWNLOAD) }
+                    knownHashes.add(hash)
+                    scope.launch {
+                        synchronized(sessionLock) {
+                            findHandleLocked(hash)?.let { fresh ->
+                                runCatching { fresh.setFlags(TorrentFlags.SEQUENTIAL_DOWNLOAD) }
+                            }
+                        }
+                        refreshSnapshot()
                     }
-                    refreshSnapshot()
                 }
                 AlertType.TORRENT_REMOVED -> {
-                    handles.remove(hash)
-                    refreshSnapshot()
+                    knownHashes.remove(hash)
+                    scope.launch { refreshSnapshot() }
                 }
                 AlertType.TORRENT_FINISHED, AlertType.TORRENT_PAUSED -> {
-                    refreshSnapshot()
+                    scope.launch { refreshSnapshot() }
                 }
                 else -> Unit
             }
@@ -109,7 +124,7 @@ class TorrentEngine @Inject constructor(
 
     suspend fun ensureStarted(): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
-            synchronized(startLock) {
+            synchronized(sessionLock) {
                 if (!session.isRunning) {
                     session.addListener(listener)
                     session.start()
@@ -140,8 +155,13 @@ class TorrentEngine @Inject constructor(
                 magnetNames[hashHint] = nameHint
             }
             saveMagnetMetadata(hashHint ?: magnet.hashCode().toString(), magnet)
-            session.download(magnet, downloadDir, TorrentFlags.SEQUENTIAL_DOWNLOAD)
-            delay(250)
+            synchronized(sessionLock) {
+                session.download(magnet, downloadDir, TorrentFlags.SEQUENTIAL_DOWNLOAD)
+            }
+            if (hashHint != null && hashHint.length == 40) {
+                knownHashes.add(hashHint)
+            }
+            delay(300)
             refreshSnapshot()
             nameHint ?: "Torrent añadido"
         }
@@ -160,11 +180,12 @@ class TorrentEngine @Inject constructor(
             val hash = ti.infoHash().toHex().lowercase(Locale.ROOT)
             val targetMeta = File(metaDir, "$hash.torrent")
             targetMeta.writeBytes(bytes)
-            session.download(ti, downloadDir)
-            val handle = session.find(ti.infoHash())
-            if (handle != null && handle.isValid) {
-                handle.setFlags(TorrentFlags.SEQUENTIAL_DOWNLOAD)
-                handles[hash] = handle
+            synchronized(sessionLock) {
+                session.download(ti, downloadDir)
+                knownHashes.add(hash)
+                findHandleLocked(hash)?.let { fresh ->
+                    runCatching { fresh.setFlags(TorrentFlags.SEQUENTIAL_DOWNLOAD) }
+                }
             }
             refreshSnapshot()
             ti.name().takeIf { it.isNotBlank() } ?: displayName ?: "Torrent añadido"
@@ -173,56 +194,71 @@ class TorrentEngine @Inject constructor(
 
     fun pause(infoHash: String) {
         scope.launch {
-            val handle = handles[infoHash.lowercase(Locale.ROOT)] ?: return@launch
-            if (handle.isValid) {
-                runCatching { handle.pause() }
-                refreshSnapshot()
+            synchronized(sessionLock) {
+                findHandleLocked(infoHash)?.let { handle ->
+                    runCatching { handle.pause() }
+                }
             }
+            refreshSnapshot()
         }
     }
 
     fun resume(infoHash: String) {
         scope.launch {
-            val handle = handles[infoHash.lowercase(Locale.ROOT)] ?: return@launch
-            if (handle.isValid) {
-                runCatching { handle.resume() }
-                refreshSnapshot()
+            synchronized(sessionLock) {
+                findHandleLocked(infoHash)?.let { handle ->
+                    runCatching { handle.resume() }
+                }
             }
+            refreshSnapshot()
         }
     }
 
     fun toggleSequential(infoHash: String, enabled: Boolean) {
         scope.launch {
-            val handle = handles[infoHash.lowercase(Locale.ROOT)] ?: return@launch
-            if (handle.isValid) {
-                runCatching {
-                    if (enabled) {
-                        handle.setFlags(TorrentFlags.SEQUENTIAL_DOWNLOAD)
-                    } else {
-                        handle.unsetFlags(TorrentFlags.SEQUENTIAL_DOWNLOAD)
+            synchronized(sessionLock) {
+                findHandleLocked(infoHash)?.let { handle ->
+                    runCatching {
+                        if (enabled) {
+                            handle.setFlags(TorrentFlags.SEQUENTIAL_DOWNLOAD)
+                        } else {
+                            handle.unsetFlags(TorrentFlags.SEQUENTIAL_DOWNLOAD)
+                        }
                     }
                 }
-                refreshSnapshot()
             }
+            refreshSnapshot()
         }
     }
 
     fun remove(infoHash: String, deleteFiles: Boolean) {
         scope.launch {
             val key = infoHash.lowercase(Locale.ROOT)
-            val handle = handles.remove(key)
+            knownHashes.remove(key)
             deleteMetadataFiles(key)
-            if (handle != null && handle.isValid) {
-                runCatching {
-                    if (deleteFiles) {
-                        session.remove(handle, SessionHandle.DELETE_FILES)
-                    } else {
-                        session.remove(handle)
+            synchronized(sessionLock) {
+                findHandleLocked(key)?.let { handle ->
+                    runCatching {
+                        if (deleteFiles) {
+                            session.remove(handle, SessionHandle.DELETE_FILES)
+                        } else {
+                            session.remove(handle)
+                        }
                     }
                 }
             }
             refreshSnapshot()
         }
+    }
+
+    private fun findHandleLocked(hex: String): TorrentHandle? {
+        if (!session.isRunning) return null
+        val clean = hex.trim().lowercase(Locale.ROOT)
+        if (clean.length != 40) return null
+        return runCatching {
+            val h = session.find(Sha1Hash.parseHex(clean))
+            if (h != null && h.isValid && h.inSession()) h else null
+        }.getOrNull()
     }
 
     private fun startPolling() {
@@ -246,17 +282,24 @@ class TorrentEngine @Inject constructor(
                             val hash = TorrentUtils.extractMagnetInfoHash(uri)
                             val name = TorrentUtils.extractMagnetName(uri)
                             if (hash != null && name != null) magnetNames[hash] = name
-                            session.download(uri, downloadDir, TorrentFlags.SEQUENTIAL_DOWNLOAD)
+                            synchronized(sessionLock) {
+                                session.download(uri, downloadDir, TorrentFlags.SEQUENTIAL_DOWNLOAD)
+                            }
+                            if (hash != null && hash.length == 40) {
+                                knownHashes.add(hash)
+                            }
                         }
                     }
                     "torrent" -> {
                         val ti = TorrentInfo(file)
                         if (ti.isValid) {
-                            session.download(ti, downloadDir)
-                            val handle = session.find(ti.infoHash())
-                            if (handle != null && handle.isValid) {
-                                handle.setFlags(TorrentFlags.SEQUENTIAL_DOWNLOAD)
-                                handles[ti.infoHash().toHex().lowercase(Locale.ROOT)] = handle
+                            val hash = ti.infoHash().toHex().lowercase(Locale.ROOT)
+                            synchronized(sessionLock) {
+                                session.download(ti, downloadDir)
+                                knownHashes.add(hash)
+                                findHandleLocked(hash)?.let { fresh ->
+                                    runCatching { fresh.setFlags(TorrentFlags.SEQUENTIAL_DOWNLOAD) }
+                                }
                             }
                         }
                     }
@@ -282,35 +325,43 @@ class TorrentEngine @Inject constructor(
     }
 
     private fun refreshSnapshot() {
-        if (!session.isRunning) {
-            _stats.value = TorrentEngineStats(isRunning = false)
-            return
-        }
         val items = mutableListOf<TorrentItem>()
-        val iterator = handles.entries.iterator()
-        while (iterator.hasNext()) {
-            val (hash, handle) = iterator.next()
-            if (!handle.isValid) {
-                iterator.remove()
-                continue
+        val statsSnapshot: TorrentEngineStats
+        synchronized(sessionLock) {
+            if (!session.isRunning) {
+                _stats.value = TorrentEngineStats(isRunning = false)
+                return
             }
-            val item = runCatching { buildTorrentItem(hash, handle) }.getOrNull()
-            if (item != null) {
-                items += item
+            val stale = mutableListOf<String>()
+            for (hash in knownHashes) {
+                val handle = findHandleLocked(hash)
+                if (handle == null) {
+                    // Keep hash briefly if it was just added via magnet; drop only if not in session & no meta file
+                    if (!File(metaDir, "$hash.magnet").exists() && !File(metaDir, "$hash.torrent").exists()) {
+                        stale += hash
+                    }
+                    continue
+                }
+                val item = runCatching { buildTorrentItemLocked(hash, handle) }.getOrNull()
+                if (item != null) {
+                    items += item
+                }
             }
+            stale.forEach { knownHashes.remove(it) }
+            items.sortByDescending { it.downloadRateBytesPerSec }
+            statsSnapshot = TorrentEngineStats(
+                isRunning = session.isRunning,
+                dhtNodes = runCatching { session.dhtNodes() }.getOrDefault(0L),
+                totalDownloadRate = runCatching { session.downloadRate() }.getOrDefault(0L),
+                totalUploadRate = runCatching { session.uploadRate() }.getOrDefault(0L),
+                activeCount = items.count { !it.isPaused && it.state != TorrentState.FINISHED && it.state != TorrentState.SEEDING },
+            )
         }
-        items.sortByDescending { it.downloadRateBytesPerSec }
         _torrents.value = items
-        _stats.value = TorrentEngineStats(
-            isRunning = session.isRunning,
-            dhtNodes = runCatching { session.dhtNodes() }.getOrDefault(0L),
-            totalDownloadRate = runCatching { session.downloadRate() }.getOrDefault(0L),
-            totalUploadRate = runCatching { session.uploadRate() }.getOrDefault(0L),
-            activeCount = items.count { !it.isPaused && it.state != TorrentState.FINISHED && it.state != TorrentState.SEEDING },
-        )
+        _stats.value = statsSnapshot
     }
 
-    private fun buildTorrentItem(hash: String, handle: TorrentHandle): TorrentItem {
+    private fun buildTorrentItemLocked(hash: String, handle: TorrentHandle): TorrentItem {
         val status = handle.status()
         val flags = status.flags()
         val isPaused = flags.and_(TorrentFlags.PAUSED).to_int() != 0
@@ -330,32 +381,36 @@ class TorrentEngine @Inject constructor(
             else -> TorrentState.DOWNLOADING
         }
 
-        val ti = runCatching { handle.torrentFile() }.getOrNull()
-        val fileProgress = runCatching { handle.fileProgress() }.getOrNull()
         val fileItems = mutableListOf<TorrentFileItem>()
-        if (ti != null && ti.isValid) {
-            val fs = ti.files()
-            val count = fs.numFiles()
-            for (i in 0 until count) {
-                val relPath = fs.filePath(i)
-                val fullFile = File(downloadDir, relPath)
-                val fileName = fullFile.name
-                val size = fs.fileSize(i)
-                val done = if (fileProgress != null && i < fileProgress.size) fileProgress[i] else 0L
-                fileItems += TorrentFileItem(
-                    index = i,
-                    name = fileName,
-                    relativePath = relPath,
-                    absolutePath = fullFile.absolutePath,
-                    sizeBytes = size,
-                    downloadedBytes = done,
-                    mediaKind = TorrentUtils.classifyMedia(fileName),
-                )
+        var tiName: String? = null
+        if (status.hasMetadata()) {
+            val ti = runCatching { handle.torrentFile() }.getOrNull()
+            if (ti != null && ti.isValid) {
+                tiName = runCatching { ti.name() }.getOrNull()
+                val fileProgress = runCatching { handle.fileProgress() }.getOrNull()
+                val fs = ti.files()
+                val count = fs.numFiles()
+                for (i in 0 until count) {
+                    val relPath = fs.filePath(i)
+                    val fullFile = File(downloadDir, relPath)
+                    val fileName = fullFile.name
+                    val size = fs.fileSize(i)
+                    val done = if (fileProgress != null && i < fileProgress.size) fileProgress[i] else 0L
+                    fileItems += TorrentFileItem(
+                        index = i,
+                        name = fileName,
+                        relativePath = relPath,
+                        absolutePath = fullFile.absolutePath,
+                        sizeBytes = size,
+                        downloadedBytes = done,
+                        mediaKind = TorrentUtils.classifyMedia(fileName),
+                    )
+                }
             }
         }
 
         val displayName = status.name().takeIf { !it.isNullOrBlank() }
-            ?: ti?.name()?.takeIf { !it.isNullOrBlank() }
+            ?: tiName?.takeIf { it.isNotBlank() }
             ?: magnetNames[hash]
             ?: "Torrent ${hash.take(8)}"
 
