@@ -315,6 +315,12 @@ object AiPrefs {
     val GeminiConnectionDetailKey = stringPreferencesKey("aiFusionGeminiConnectionDetail")
     val GeminiLastValidatedAtKey = longPreferencesKey("aiFusionGeminiLastValidatedAt")
     val SpokenTargetLangKey = stringPreferencesKey("aiFusionSpokenTargetLang")
+    val ResponseLanguageKey = stringPreferencesKey("aiFusionResponseLanguage")
+    val VoiceModeKey = stringPreferencesKey("aiFusionVoiceMode")
+    val GeminiVoiceKey = stringPreferencesKey("aiFusionGeminiVoice")
+    val AndroidVoiceNameKey = stringPreferencesKey("aiFusionAndroidVoiceName")
+    val VoiceRateKey = floatPreferencesKey("aiFusionVoiceRate")
+    val DjHostVoiceKey = booleanPreferencesKey("aiFusionDjHostVoice")
     val DayKey = stringPreferencesKey("aiFusionDay")
     val RequestsKey = intPreferencesKey("aiFusionRequests")
     val BudgetKey = intPreferencesKey("aiFusionDailyBudget")
@@ -325,6 +331,47 @@ object AiPrefs {
 
     const val DefaultTemperature = 0.6f
     const val DefaultBudget = 400
+    const val DefaultResponseLanguage = "Spanish"
+    const val DefaultGeminiVoice = "Aoede"
+    const val DefaultVoiceRate = 1.0f
+}
+
+/** How the assistant speaks answers and DJ intros aloud. */
+enum class AiVoiceMode(val id: String) {
+    AUTO("auto"),
+    GEMINI("gemini"),
+    ANDROID("android");
+
+    companion object {
+        fun of(id: String?): AiVoiceMode = entries.firstOrNull { it.id == id } ?: AUTO
+    }
+}
+
+object AiVoiceCatalog {
+    val responseLanguages: List<Pair<String, String>> = listOf(
+        "Spanish" to "Español",
+        "English" to "English",
+        "French" to "Français",
+        "German" to "Deutsch",
+        "Italian" to "Italiano",
+        "Portuguese" to "Português",
+    )
+
+    val geminiVoices: List<Pair<String, String>> = listOf(
+        "Aoede" to "Aoede — Cálida y natural",
+        "Kore" to "Kore — Clara y expresiva",
+        "Puck" to "Puck — Dinámica y cercana",
+        "Zephyr" to "Zephyr — Suave y relajada",
+        "Fenrir" to "Fenrir — Grave y locutor",
+        "Charon" to "Charon — Profunda y serena",
+    )
+
+    val speechRates: List<Pair<Float, String>> = listOf(
+        0.90f to "0.9x · Pausada",
+        1.00f to "1.0x · Natural",
+        1.10f to "1.1x · Ágil",
+        1.20f to "1.2x · Rápida",
+    )
 }
 
 /** how much the virtual dj is allowed to steer a session */
@@ -355,6 +402,12 @@ data class AiConfig(
     val connectionState: String,
     val connectionDetail: String,
     val spokenTargetLanguage: String,
+    val responseLanguage: String = AiPrefs.DefaultResponseLanguage,
+    val voiceMode: AiVoiceMode = AiVoiceMode.AUTO,
+    val geminiVoice: String = AiPrefs.DefaultGeminiVoice,
+    val androidVoiceName: String = "",
+    val voiceRate: Float = AiPrefs.DefaultVoiceRate,
+    val djHostVoice: Boolean = true,
 ) {
     val chatUrl: String get() = "$baseUrl/chat/completions"
     val modelsUrl: String get() = "$baseUrl/models"
@@ -459,6 +512,12 @@ fun aiConfig(prefs: Preferences): AiConfig {
         connectionState = connState,
         connectionDetail = connDetail,
         spokenTargetLanguage = prefs[AiPrefs.SpokenTargetLangKey].orEmpty().ifBlank { "Spanish" },
+        responseLanguage = prefs[AiPrefs.ResponseLanguageKey].orEmpty().ifBlank { AiPrefs.DefaultResponseLanguage },
+        voiceMode = AiVoiceMode.of(prefs[AiPrefs.VoiceModeKey]),
+        geminiVoice = prefs[AiPrefs.GeminiVoiceKey].orEmpty().ifBlank { AiPrefs.DefaultGeminiVoice },
+        androidVoiceName = prefs[AiPrefs.AndroidVoiceNameKey].orEmpty(),
+        voiceRate = (prefs[AiPrefs.VoiceRateKey] ?: AiPrefs.DefaultVoiceRate).coerceIn(0.8f, 1.3f),
+        djHostVoice = prefs[AiPrefs.DjHostVoiceKey] ?: true,
     )
 }
 
@@ -794,5 +853,94 @@ data class AiTrack(
         append(" | "); append(bpm?.let { it.toInt().toString() } ?: "-")
         append(" | "); append(key.orEmpty().ifBlank { "-" })
         append(" | "); append((energy * 100).toInt())
+    }
+}
+
+/** Pure-Kotlin analyzer for Smart Library statistics and duplicate detection. */
+object AiLibraryAnalyzer {
+    data class DuplicateGroup(
+        val key: String,
+        val displayTitle: String,
+        val tracks: List<AiTrack>,
+    )
+
+    data class LibraryStats(
+        val totalSongs: Int,
+        val likedSongs: Int,
+        val totalMinutes: Long,
+        val listenedMinutes: Long,
+        val topArtists: List<Pair<String, Int>>,
+        val topGenres: List<Pair<String, Int>>,
+        val duplicates: List<DuplicateGroup>,
+        val unplayedCount: Int,
+    )
+
+    private val tagInParensRegex = Regex("""\s*[\(\[](?:official[^\]\)]*|video[^\]\)]*|audio[^\]\)]*|lyric[^\]\)]*|remaster[^\]\)]*|feat\.?[^\]\)]*|ft\.?[^\]\)]*|live[^\]\)]*|explicit[^\]\)]*|hd|4k)[\)\]]""", RegexOption.IGNORE_CASE)
+    private val nonWordRegex = Regex("""[^\p{L}\p{N}\s]""")
+    private val multiSpaceRegex = Regex("""\s+""")
+
+    fun normalizeTitle(title: String): String {
+        val stripped = title.trim()
+            .replace(tagInParensRegex, " ")
+            .lowercase(Locale.ROOT)
+            .replace(nonWordRegex, " ")
+            .replace(multiSpaceRegex, " ")
+            .trim()
+        return stripped
+    }
+
+    fun findDuplicates(tracks: List<AiTrack>): List<DuplicateGroup> {
+        val grouped = tracks.groupBy { track ->
+            val normTitle = normalizeTitle(track.title)
+            val primaryArtist = track.artist.split(',').firstOrNull().orEmpty().trim().lowercase(Locale.ROOT)
+            normTitle to primaryArtist
+        }
+        return grouped.entries
+            .filter { (key, list) -> key.first.isNotBlank() && list.size >= 2 }
+            .map { (key, list) ->
+                DuplicateGroup(
+                    key = "${key.first}|${key.second}",
+                    displayTitle = list.first().title,
+                    tracks = list,
+                )
+            }
+            .sortedByDescending { it.tracks.size }
+    }
+
+    fun analyze(tracks: List<AiTrack>): LibraryStats {
+        val totalSongs = tracks.size
+        val likedSongs = tracks.count { it.liked }
+        val totalMinutes = tracks.sumOf { it.durationMs } / 60_000L
+        val listenedMinutes = tracks.sumOf { it.playedMs } / 60_000L
+        val topArtists = tracks
+            .flatMap { it.artist.split(',') }
+            .map { it.trim() }
+            .filter { it.isNotBlank() && !it.equals("Unknown artist", ignoreCase = true) }
+            .groupingBy { it }
+            .eachCount()
+            .entries
+            .sortedByDescending { it.value }
+            .take(6)
+            .map { it.key to it.value }
+        val topGenres = tracks
+            .mapNotNull { it.genre?.trim()?.takeIf { g -> g.isNotBlank() } }
+            .groupingBy { it }
+            .eachCount()
+            .entries
+            .sortedByDescending { it.value }
+            .take(6)
+            .map { it.key to it.value }
+        val duplicates = findDuplicates(tracks)
+        val unplayedCount = tracks.count { it.playedMs <= 0L }
+        return LibraryStats(
+            totalSongs = totalSongs,
+            likedSongs = likedSongs,
+            totalMinutes = totalMinutes,
+            listenedMinutes = listenedMinutes,
+            topArtists = topArtists,
+            topGenres = topGenres,
+            duplicates = duplicates,
+            unplayedCount = unplayedCount,
+        )
     }
 }

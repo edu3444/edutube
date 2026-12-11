@@ -107,9 +107,12 @@ class AiFusionService @Inject constructor(
 
     // ---------------------------------------------------------------- assistant
 
-    private fun systemPrompt(library: List<Song>, nowPlaying: String?, providerLabel: String = "Groq"): String = buildString {
+    private suspend fun responseLang(): String =
+        runCatching { context.aiConfig().responseLanguage }.getOrDefault(AiPrefs.DefaultResponseLanguage)
+
+    private fun systemPrompt(library: List<Song>, nowPlaying: String?, providerLabel: String = "Groq", responseLang: String = AiPrefs.DefaultResponseLanguage): String = buildString {
         append("You are EduTube's built-in music assistant on the user's phone, powered by $providerLabel. You know their library and the app's features. ")
-        append("Answer in the user's language, in plain text, short and useful (under 140 words unless they ask for a list). ")
+        append("ALWAYS reply in natural, fluent $responseLang (unless the user explicitly asks for another language), in plain text without markdown asterisks, short and useful (under 140 words unless they ask for a list). ")
         append("Never invent songs, artists, albums, BPM values or lyrics: when you don't know, say so. ")
         append("The user can start a playlist, a DJ set, personalized recommendations, artist info, lyrics analysis, bilingual translation, karaoke or voice translation directly from this screen. ")
         append("Library: ${library.size} songs. ")
@@ -124,22 +127,25 @@ class AiFusionService @Inject constructor(
 
     suspend fun assistant(question: String, history: List<AiMessage>, nowPlaying: String?, library: List<Song>? = null): Result<String> {
         val lib = library ?: this.library()
-        val providerLabel = runCatching { context.aiConfig().provider.label }.getOrDefault("Groq")
+        val cfg = runCatching { context.aiConfig() }.getOrNull()
+        val providerLabel = cfg?.provider?.label ?: "Groq"
+        val lang = cfg?.responseLanguage ?: AiPrefs.DefaultResponseLanguage
         val turns = (history.takeLast(10) + AiMessage.user(question))
-        return client.ask(systemPrompt(lib, nowPlaying, providerLabel), turns, maxTokens = 900)
+        return client.ask(systemPrompt(lib, nowPlaying, providerLabel, lang), turns, maxTokens = 900)
     }
 
     // ---------------------------------------------------------------- search
 
     suspend fun search(query: String, songs: List<Song>? = null): Result<Pair<AiSearchSpec, List<Song>>> = runCatching {
         val lib = songs ?: library()
+        val lang = responseLang()
         val raw = client.chat(
             listOf(
                 AiMessage.system(
                     "Turn a music search into a JSON filter. Answer ONLY with an object like " +
                         "{\"keywords\":[\"words from the title or artist\"],\"genres\":[\"genre\"],\"moods\":[\"calm\"]," +
-                        "\"bpmMin\":0,\"bpmMax\":0,\"yearFrom\":0,\"yearTo\":0,\"explanation\":\"one short line in the user's language\"}. " +
-                        "Leave out what wasn't asked. Keywords are in the language of the request.",
+                        "\"bpmMin\":0,\"bpmMax\":0,\"yearFrom\":0,\"yearTo\":0,\"explanation\":\"one short line in $lang\"}. " +
+                        "Leave out what wasn't asked.",
                 ),
                 AiMessage.user(query),
             ),
@@ -153,7 +159,7 @@ class AiFusionService @Inject constructor(
         spec to rank(lib, spec)
     }.recoverCatching { failure ->
         val lib = songs ?: library()
-        val spec = AiSearchSpec(keywords = query.split(' ').filter { it.length > 2 }, explanation = "Searched the library directly")
+        val spec = AiSearchSpec(keywords = query.split(' ').filter { it.length > 2 }, explanation = "Búsqueda directa en la biblioteca")
         val matches = rank(lib, spec)
         if (matches.isEmpty()) throw failure
         spec to matches
@@ -202,12 +208,13 @@ class AiFusionService @Inject constructor(
         val now = currentSong?.let { "${it.song.title} — ${it.artists.joinToString { a -> a.name }}" }.orEmpty()
         val digest = candidates.joinToString("\n") { it.line() }
 
+        val lang = responseLang()
         val raw = client.chat(
             listOf(
                 AiMessage.system(
                     "You are a personal music recommender. Pick 12 fresh, non-repetitive songs ONLY from the candidate list " +
                         "that match the listener's taste and context. Answer ONLY with JSON: " +
-                        "{\"ids\":[\"id\",...],\"note\":\"two concise sentences explaining why these fit, in the user's language (default Spanish if unspecified)\"}.",
+                        "{\"ids\":[\"id\",...],\"note\":\"two concise natural sentences in $lang explaining why these fit\"}.",
                 ),
                 AiMessage.user(
                     buildString {
@@ -255,11 +262,12 @@ class AiFusionService @Inject constructor(
         if (candidates.isEmpty()) throw AiFailure(AiFailure.Kind.Unknown, "Your library is empty, so there is nothing to build a playlist from.")
         val byId = lib.associateBy { it.song.id }
         val digest = candidates.joinToString("\n") { it.line() }
+        val lang = responseLang()
         val raw = client.chat(
             listOf(
                 AiMessage.system(
                     "You are a music curator. Choose songs ONLY from the candidate list, which is 'id | title | artist | genre | bpm | key | energy 0-100'. " +
-                        "Answer ONLY with {\"ids\":[\"id\",...],\"note\":\"one short line about the set\"}. Choose up to $size songs, no duplicates, in playing order.",
+                        "Answer ONLY with {\"ids\":[\"id\",...],\"note\":\"one short line in $lang about the set\"}. Choose up to $size songs, no duplicates, in playing order.",
                 ),
                 AiMessage.user("Request: $request\n\nCandidates:\n$digest"),
             ),
@@ -305,8 +313,9 @@ class AiFusionService @Inject constructor(
         }.getOrDefault(emptySet())
         val planned = djEngine.build(candidates, mood, minutes, intervention, startId, recent)
         if (planned.isEmpty()) throw AiFailure(AiFailure.Kind.Unknown, "No songs fit that mood yet.")
+        val lang = responseLang()
         if (intervention == DjIntervention.GENTLE || intervention == DjIntervention.OFF) {
-            val note = djEngine.transitionNote(planned.first(), planned.getOrElse(1) { planned.first() })
+            val note = djEngine.transitionNote(planned.first(), planned.getOrElse(1) { planned.first() }, lang)
             return@runCatching DjSession(planned, note, fromModel = false)
         }
         val plannedIds = planned.map { it.id }.toSet()
@@ -319,7 +328,7 @@ class AiFusionService @Inject constructor(
                         "You are a DJ planning a ${mood.label.lowercase()} set of about $minutes minutes. " +
                             "Order the candidate songs (format 'id | title | artist | genre | bpm | key | energy 0-100') into a set that flows: " +
                             "keep tempo steps small, mix compatible keys, build or hold the energy the mood needs, avoid the same artist twice in a row. " +
-                            "Use ONLY these ids. Answer ONLY with {\"ids\":[...],\"note\":\"two sentences on the set and its transitions\"}.",
+                            "Use ONLY these ids. Answer ONLY with {\"ids\":[...],\"note\":\"two concise sentences in $lang on the set and its transitions\"}.",
                     ),
                     AiMessage.user("Mood brief: ${mood.prompt}\n\nCandidates:\n$digest"),
                 ),
@@ -337,9 +346,98 @@ class AiFusionService @Inject constructor(
         planned.forEach { track -> if (ordered.none { it.id == track.id }) ordered += track }
         DjSession(
             tracks = ordered,
-            note = raw?.let { AiJson.string(it, "note") } ?: djEngine.transitionNote(ordered.first(), ordered.getOrElse(1) { ordered.first() }),
+            note = raw?.let { AiJson.string(it, "note") } ?: djEngine.transitionNote(ordered.first(), ordered.getOrElse(1) { ordered.first() }, lang),
             fromModel = modelIds.isNotEmpty(),
         )
+    }
+
+    /** Generates a brief, lively radio DJ host presentation ready to be spoken aloud. */
+    suspend fun djHostScript(mood: DjMood, tracks: List<AiTrack>): Result<String> = runCatching {
+        val first = tracks.firstOrNull() ?: throw AiFailure(AiFailure.Kind.Unknown, "Empty DJ set.")
+        val second = tracks.getOrNull(1)
+        val lang = responseLang()
+        val prompt = buildString {
+            append("Mood: ${mood.label}. Tracks: ${tracks.size}. ")
+            append("Opening track: ${first.title} by ${first.artist}")
+            first.bpm?.let { append(" (${it.toInt()} BPM)") }
+            append(". ")
+            if (second != null) append("Next up: ${second.title} by ${second.artist}.")
+        }
+        client.chat(
+            listOf(
+                AiMessage.system(
+                    "You are a warm, natural radio DJ host inside EduTube. Write a short spoken intro of 2 sentences maximum in $lang " +
+                        "introducing the mood and the first track. Plain spoken text only, no markdown, no emojis, no quotes.",
+                ),
+                AiMessage.user(prompt),
+            ),
+            temperature = 0.7f,
+            maxTokens = 220,
+            purpose = "dj host",
+            tier = AiTaskTier.Fast,
+        ).getOrThrow()
+    }.recoverCatching {
+        val first = tracks.firstOrNull() ?: throw it
+        val lang = responseLang()
+        if (lang.equals("Spanish", ignoreCase = true) || lang.equals("Español", ignoreCase = true)) {
+            "Arrancamos la sesión ${mood.label.lowercase()} con ${first.title} de ${first.artist}. ¡Sube el volumen!"
+        } else {
+            "Starting your ${mood.label.lowercase()} set with ${first.title} by ${first.artist}. Enjoy!"
+        }
+    }
+
+    // ---------------------------------------------------------------- smart library
+
+    suspend fun libraryInsights(songs: List<Song>? = null): Result<Pair<AiLibraryAnalyzer.LibraryStats, String>> = runCatching {
+        val lib = songs ?: library()
+        val trackList = tracks(lib)
+        val stats = AiLibraryAnalyzer.analyze(trackList)
+        val lang = responseLang()
+        val facts = buildString {
+            append("Total songs: ${stats.totalSongs}, Liked: ${stats.likedSongs}, Total duration: ${stats.totalMinutes} min, ")
+            append("Total listened: ${stats.listenedMinutes} min, Unplayed: ${stats.unplayedCount}, ")
+            append("Duplicate groups: ${stats.duplicates.size}. ")
+            if (stats.topArtists.isNotEmpty()) {
+                append("Top artists: ${stats.topArtists.joinToString(", ") { "${it.first} (${it.second})" }}. ")
+            }
+            if (stats.topGenres.isNotEmpty()) {
+                append("Top genres: ${stats.topGenres.joinToString(", ") { "${it.first} (${it.second})" }}.")
+            }
+        }
+        val summary = runCatching {
+            client.chat(
+                listOf(
+                    AiMessage.system(
+                        "You are a friendly music analyst. Summarize the listener's library profile in 3 concise sentences in $lang " +
+                            "highlighting their dominant tastes, listening habits, and one fresh discovery tip. Plain text only, no markdown.",
+                    ),
+                    AiMessage.user(facts),
+                ),
+                temperature = 0.6f,
+                maxTokens = 280,
+                purpose = "library insights",
+                tier = AiTaskTier.Fast,
+            ).getOrThrow()
+        }.getOrElse {
+            if (lang.equals("Spanish", ignoreCase = true) || lang.equals("Español", ignoreCase = true)) {
+                "Tienes ${stats.totalSongs} canciones (${stats.likedSongs} favoritas) y ${stats.listenedMinutes} minutos escuchados. " +
+                    (stats.topArtists.firstOrNull()?.let { "Tu artista principal es ${it.first}. " } ?: "") +
+                    "Tienes ${stats.unplayedCount} temas sin reproducir y ${stats.duplicates.size} posibles duplicados."
+            } else {
+                "You have ${stats.totalSongs} songs (${stats.likedSongs} liked) with ${stats.listenedMinutes} minutes listened. " +
+                    "${stats.unplayedCount} unplayed tracks and ${stats.duplicates.size} duplicate groups detected."
+            }
+        }
+        stats to summary
+    }
+
+    suspend fun smartPlaylist(kind: String, songs: List<Song>? = null): Pair<String, List<Song>> {
+        val lib = songs ?: library()
+        return when (kind) {
+            "favorites" -> "Favoritas" to lib.filter { it.song.liked }.sortedByDescending { it.song.totalPlayTime }.take(30)
+            "unplayed" -> "Por descubrir" to lib.filter { it.song.totalPlayTime <= 0L }.shuffled().take(25)
+            else -> "Más escuchadas" to lib.sortedByDescending { it.song.totalPlayTime }.take(25)
+        }
     }
 
     // ---------------------------------------------------------------- info, artists & lyrics
@@ -357,12 +455,13 @@ class AiFusionService @Inject constructor(
             append("Liked: ${song.song.liked}\n")
             if (!lyrics.isNullOrBlank()) append("\nLyrics (excerpt):\n${lyrics.take(2500)}\n")
         }
+        val lang = responseLang()
         return client.chat(
             listOf(
                 AiMessage.system(
                     "You are a musicologist writing for a listener. Explain the song's background, musical structure/mood, what the lyrics are about, " +
                         "and one detail worth noticing in the production. Use only facts you are confident about; when unsure, say what is uncertain. " +
-                        "Answer in Spanish if the device is Spanish or otherwise match the song/user language, in short paragraphs, no headings.",
+                        "ALWAYS write in natural $lang, in short plain paragraphs, no markdown headings or asterisks.",
                 ),
                 AiMessage.user(facts),
             ),
@@ -383,12 +482,13 @@ class AiFusionService @Inject constructor(
             song.artists.any { it.name.equals(cleanArtist, ignoreCase = true) }
         }.take(12).joinToString(", ") { it.song.title }
 
+        val lang = responseLang()
         return client.chat(
             listOf(
                 AiMessage.system(
                     "You are a music historian and critic. Give a concise, engaging profile of the artist: origin, musical style, " +
                         "most influential eras/albums, and similar artists to explore. Be honest when uncertain and never fabricate discography. " +
-                        "Write in plain short paragraphs matching the user's language (Spanish if unclear).",
+                        "ALWAYS write in natural $lang, in short plain paragraphs, no markdown.",
                 ),
                 AiMessage.user(
                     buildString {
@@ -406,11 +506,12 @@ class AiFusionService @Inject constructor(
 
     suspend fun analyzeLyrics(song: Song, lyrics: String): Result<String> {
         if (lyrics.isBlank()) return Result.failure(AiFailure(AiFailure.Kind.BadReply, "There are no lyrics to analyse for this song."))
+        val lang = responseLang()
         return client.chat(
             listOf(
                 AiMessage.system(
-                    "Analyse song lyrics. Answer in the user's language with these short labelled parts: Language, Story, Themes, " +
-                        "Emotional arc, Three lines that carry the meaning (quoted), One line of context about the artist's intent when known. " +
+                    "Analyse song lyrics. ALWAYS answer in natural $lang with these short labelled parts: Idioma / Language, Historia, Temas, " +
+                        "Arco emocional, Tres versos clave (quoted), Contexto breve del artista si se conoce. " +
                         "Never quote lines that aren't in the text.",
                 ),
                 AiMessage.user("Song: ${song.song.title} — ${song.artists.joinToString(", ") { it.name }}\n\nLyrics:\n${lyrics.take(6000)}"),

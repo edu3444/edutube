@@ -170,16 +170,28 @@ class DjEngine {
     }
 
     /** a short line for the assistant to say about the join, using the same numbers the order used */
-    fun transitionNote(from: AiTrack, to: AiTrack): String = buildString {
+    fun transitionNote(from: AiTrack, to: AiTrack, language: String = AiPrefs.DefaultResponseLanguage): String = buildString {
+        val spanish = language.equals("Spanish", ignoreCase = true) ||
+            language.equals("Español", ignoreCase = true) ||
+            language.equals("es", ignoreCase = true)
         append(from.title).append(" → ").append(to.title).append(". ")
         val distance = Harmony.camelotDistance(from.key, to.key)
         if (from.key != null && to.key != null) {
             append(
-                when {
-                    distance == 0 -> "Same key (${from.key}), a seamless blend. "
-                    distance == 1 -> "Neighbouring keys (${from.key} into ${to.key}), a safe harmonic mix. "
-                    distance == 2 -> "Keys are two steps apart (${from.key} → ${to.key}); a short, percussive transition works best. "
-                    else -> "Keys clash (${from.key} → ${to.key}); cut on a downbeat rather than blending. "
+                if (spanish) {
+                    when {
+                        distance == 0 -> "Misma tonalidad (${from.key}), mezcla perfecta. "
+                        distance == 1 -> "Tonalidades vecinas (${from.key} → ${to.key}), transición armónica suave. "
+                        distance == 2 -> "Dos pasos de distancia (${from.key} → ${to.key}); conviene una transición corta. "
+                        else -> "Cambio de tonalidad (${from.key} → ${to.key}); mejor cortar al golpe de compás. "
+                    }
+                } else {
+                    when {
+                        distance == 0 -> "Same key (${from.key}), a seamless blend. "
+                        distance == 1 -> "Neighbouring keys (${from.key} into ${to.key}), a safe harmonic mix. "
+                        distance == 2 -> "Keys are two steps apart (${from.key} → ${to.key}); a short, percussive transition works best. "
+                        else -> "Keys clash (${from.key} → ${to.key}); cut on a downbeat rather than blending. "
+                    }
                 },
             )
         }
@@ -187,7 +199,11 @@ class DjEngine {
         val b = to.bpm
         if (a != null && b != null && a > 0f) {
             val percent = ((b - a) / a * 100f)
-            append(if (abs(percent) <= 4f) "Tempo matches (${a.toInt()} → ${b.toInt()} bpm)." else "Tempo moves ${"%+.1f".format(percent)}% (${a.toInt()} → ${b.toInt()} bpm).")
+            if (spanish) {
+                append(if (abs(percent) <= 4f) "Ritmo clavado (${a.toInt()} → ${b.toInt()} BPM)." else "Cambio de ritmo ${"%+.1f".format(percent)}% (${a.toInt()} → ${b.toInt()} BPM).")
+            } else {
+                append(if (abs(percent) <= 4f) "Tempo matches (${a.toInt()} → ${b.toInt()} bpm)." else "Tempo moves ${"%+.1f".format(percent)}% (${a.toInt()} → ${b.toInt()} bpm).")
+            }
         }
     }
 }

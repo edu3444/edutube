@@ -57,6 +57,8 @@ import com.mochyy.mochymusic.ai.AiBudget
 import com.mochyy.mochymusic.ai.AiModels
 import com.mochyy.mochymusic.ai.AiPrefs
 import com.mochyy.mochymusic.ai.AiProviders
+import com.mochyy.mochymusic.ai.AiVoiceCatalog
+import com.mochyy.mochymusic.ai.AiVoiceMode
 import com.mochyy.mochymusic.ai.DjIntervention
 import com.mochyy.mochymusic.constants.GeminiApiKey
 import com.mochyy.mochymusic.constants.GroqApiKey
@@ -87,6 +89,7 @@ fun AiFusionSettingsScreen(navController: NavController) {
     }
     val client = remember(entry) { entry.aiFusionClient() }
     val history = remember(entry) { entry.aiHistoryStore() }
+    val speech = remember(entry) { entry.aiSpeechEngine() }
 
     val (providerId, onProviderId) = rememberPreference(AiPrefs.ProviderKey, AiProviders.Groq.id)
     val (baseUrl, onBaseUrl) = rememberPreference(AiPrefs.BaseUrlKey, "")
@@ -94,6 +97,11 @@ fun AiFusionSettingsScreen(navController: NavController) {
     val (budget, onBudget) = rememberPreference(AiPrefs.BudgetKey, AiPrefs.DefaultBudget)
     val (djLevel, onDjLevel) = rememberPreference(AiPrefs.DjLevelKey, DjIntervention.BALANCED.id)
     val (spokenLang, onSpokenLang) = rememberPreference(AiPrefs.SpokenTargetLangKey, "Spanish")
+    val (responseLang, onResponseLang) = rememberPreference(AiPrefs.ResponseLanguageKey, AiPrefs.DefaultResponseLanguage)
+    val (voiceModeId, onVoiceModeId) = rememberPreference(AiPrefs.VoiceModeKey, AiVoiceMode.AUTO.id)
+    val (geminiVoice, onGeminiVoice) = rememberPreference(AiPrefs.GeminiVoiceKey, AiPrefs.DefaultGeminiVoice)
+    val (voiceRate, onVoiceRate) = rememberPreference(AiPrefs.VoiceRateKey, AiPrefs.DefaultVoiceRate)
+    val (djHostVoice, onDjHostVoice) = rememberPreference(AiPrefs.DjHostVoiceKey, true)
     val (legacyApiKey, onLegacyApiKey) = rememberPreference(OpenRouterApiKey, "")
 
     // Groq state (preserves legacy OpenRouterApiKey if Groq was already configured before)
@@ -411,6 +419,65 @@ fun AiFusionSettingsScreen(navController: NavController) {
             },
         )
 
+        // ---------------------------------------------------------------- Language & Natural Voice Section
+        val voiceModeLabel = when (AiVoiceMode.of(voiceModeId)) {
+            AiVoiceMode.AUTO -> stringResource(R.string.ai_voice_mode_auto)
+            AiVoiceMode.GEMINI -> stringResource(R.string.ai_voice_mode_gemini)
+            AiVoiceMode.ANDROID -> stringResource(R.string.ai_voice_mode_android)
+        }
+        val responseLangDisplay = AiVoiceCatalog.responseLanguages.firstOrNull { it.first == responseLang }?.second ?: responseLang
+        val voiceRateDisplay = AiVoiceCatalog.speechRates.firstOrNull { kotlin.math.abs(it.first - voiceRate) < 0.05f }?.second
+            ?: "${voiceRate}x"
+        val voiceTestSample = stringResource(R.string.ai_voice_test_sample)
+
+        SettingsSection(
+            stringResource(R.string.ai_section_language_voice),
+            listOf(
+                linkItem(
+                    key = "AI response language",
+                    title = stringResource(R.string.ai_response_language),
+                    value = responseLangDisplay,
+                    icon = painterResource(R.drawable.translate),
+                    onClick = { dialog = AiDialog.ResponseLanguage },
+                ),
+                linkItem(
+                    key = "Natural voice engine",
+                    title = stringResource(R.string.ai_voice_engine),
+                    value = voiceModeLabel,
+                    icon = painterResource(R.drawable.volume_up),
+                    onClick = { dialog = AiDialog.VoiceMode },
+                ),
+                linkItem(
+                    key = "Natural Gemini voice",
+                    title = stringResource(R.string.ai_gemini_voice),
+                    value = geminiVoice,
+                    icon = painterResource(R.drawable.sparks),
+                    onClick = { dialog = AiDialog.GeminiVoice },
+                ),
+                linkItem(
+                    key = "Voice speed",
+                    title = stringResource(R.string.ai_voice_speed),
+                    value = voiceRateDisplay,
+                    icon = painterResource(R.drawable.play),
+                    onClick = { dialog = AiDialog.VoiceRate },
+                ),
+                switchItem(
+                    key = "Voice DJ host",
+                    title = stringResource(R.string.ai_dj_host_voice),
+                    icon = painterResource(R.drawable.mic),
+                    checked = djHostVoice,
+                    onCheckedChange = onDjHostVoice,
+                    description = stringResource(R.string.ai_dj_host_voice_desc),
+                ),
+                linkItem(
+                    key = "Test natural voice",
+                    title = stringResource(R.string.ai_voice_test),
+                    icon = painterResource(R.drawable.volume_up),
+                    onClick = { speech.speak(voiceTestSample, responseLang) },
+                ),
+            ),
+        )
+
         // ---------------------------------------------------------------- Auto-enabled features overview
         Surface(
             shape = RoundedCornerShape(18.dp),
@@ -702,6 +769,45 @@ fun AiFusionSettingsScreen(navController: NavController) {
                 } else {
                     onGroqChatModel(id)
                 }
+                dialog = null
+            },
+        )
+
+        AiDialog.ResponseLanguage -> AiChoiceDialog(
+            title = stringResource(R.string.ai_response_language),
+            options = AiVoiceCatalog.responseLanguages,
+            selected = responseLang,
+            onDismiss = { dialog = null },
+            onPick = { onResponseLang(it); dialog = null },
+        )
+
+        AiDialog.VoiceMode -> AiChoiceDialog(
+            title = stringResource(R.string.ai_voice_engine),
+            options = listOf(
+                AiVoiceMode.AUTO.id to stringResource(R.string.ai_voice_mode_auto),
+                AiVoiceMode.GEMINI.id to stringResource(R.string.ai_voice_mode_gemini),
+                AiVoiceMode.ANDROID.id to stringResource(R.string.ai_voice_mode_android),
+            ),
+            selected = voiceModeId,
+            onDismiss = { dialog = null },
+            onPick = { onVoiceModeId(it); dialog = null },
+        )
+
+        AiDialog.GeminiVoice -> AiChoiceDialog(
+            title = stringResource(R.string.ai_gemini_voice),
+            options = AiVoiceCatalog.geminiVoices,
+            selected = geminiVoice,
+            onDismiss = { dialog = null },
+            onPick = { onGeminiVoice(it); dialog = null },
+        )
+
+        AiDialog.VoiceRate -> AiChoiceDialog(
+            title = stringResource(R.string.ai_voice_speed),
+            options = AiVoiceCatalog.speechRates.map { it.first.toString() to it.second },
+            selected = voiceRate.toString(),
+            onDismiss = { dialog = null },
+            onPick = { picked ->
+                picked.toFloatOrNull()?.let(onVoiceRate)
                 dialog = null
             },
         )
@@ -1005,6 +1111,10 @@ private sealed interface AiDialog {
     data object SpokenLanguage : AiDialog
     data object Budget : AiDialog
     data object DjLevel : AiDialog
+    data object ResponseLanguage : AiDialog
+    data object VoiceMode : AiDialog
+    data object GeminiVoice : AiDialog
+    data object VoiceRate : AiDialog
     data class Models(val ids: List<String>) : AiDialog
 }
 

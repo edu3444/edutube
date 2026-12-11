@@ -568,6 +568,17 @@ fun PlayerActionMenu(
                         },
                     )
                 }
+                if (onOpenRoute != null) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    MenuRow(
+                        icon = R.drawable.sparks,
+                        title = stringResource(R.string.ai_title),
+                        onClick = {
+                            onDismiss()
+                            onOpenRoute(com.mochyy.mochymusic.ui.screens.ai.AiFusionRoute)
+                        },
+                    )
+                }
 
                 Spacer(modifier = Modifier.height(SectionGap))
 

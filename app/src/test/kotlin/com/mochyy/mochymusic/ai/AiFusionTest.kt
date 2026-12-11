@@ -248,4 +248,37 @@ class AiFusionTest {
         assertEquals(2, le.getShort(32).toInt())
         assertEquals(pcm.size, le.getInt(40))
     }
+
+    // -- Spanish DJ transition notes & Smart Library analyzer -------------------------------
+
+    @Test
+    fun `dj transition note renders natural spanish when requested`() {
+        val engine = DjEngine()
+        val a = track("1", bpm = 124f, key = "A minor")
+        val b = track("2", bpm = 125f, key = "C major")
+        val note = engine.transitionNote(a, b, language = "Spanish")
+        assertTrue(note.contains("Tonalidades vecinas"))
+        assertTrue(note.contains("Ritmo clavado"))
+    }
+
+    @Test
+    fun `smart library analyzer normalizes titles, finds duplicates, and computes stats`() {
+        assertEquals("bohemian rhapsody", AiLibraryAnalyzer.normalizeTitle("Bohemian Rhapsody (Remastered 2011)"))
+        assertEquals("blinding lights", AiLibraryAnalyzer.normalizeTitle("Blinding Lights [Official Video]"))
+
+        val songs = listOf(
+            track("1", artist = "Queen", genre = "Rock").copy(title = "Bohemian Rhapsody", liked = true, playedMs = 600_000L),
+            track("2", artist = "Queen", genre = "Rock").copy(title = "Bohemian Rhapsody (Official Video)", liked = false, playedMs = 0L),
+            track("3", artist = "Daft Punk", genre = "Electronic").copy(title = "One More Time", liked = true, playedMs = 300_000L),
+        )
+        val stats = AiLibraryAnalyzer.analyze(songs)
+        assertEquals(3, stats.totalSongs)
+        assertEquals(2, stats.likedSongs)
+        assertEquals(1, stats.unplayedCount)
+        assertEquals(15L, stats.listenedMinutes)
+        assertEquals(1, stats.duplicates.size)
+        assertEquals(2, stats.duplicates.first().tracks.size)
+        assertEquals("Queen", stats.topArtists.first().first)
+        assertEquals("Rock", stats.topGenres.first().first)
+    }
 }

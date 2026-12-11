@@ -110,6 +110,8 @@ private val RouteOwners: List<Pair<String, String>> = listOf(
     "youtube_sync" to "settings",
     "account_import/" to "settings",
     "equalizer" to "settings",
+    "ai_fusion" to "settings",
+    "ai_fusion_settings" to "settings",
 )
 
 private fun owningTabRoute(currentRoute: String?, navigationItems: List<Screens>): String? {

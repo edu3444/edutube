@@ -18,6 +18,7 @@ import com.mochyy.mochymusic.utils.dataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -688,6 +689,89 @@ class AiFusionClient @Inject constructor(
             }
         }
         throw lastFailure ?: AiFailure(AiFailure.Kind.Unknown, "Gemini transcription failed.")
+    }
+
+    /**
+     * Synthesizes natural neural speech using Gemini TTS (24 kHz 16-bit mono PCM) when a Gemini key
+     * is connected. Uses header x-goog-api-key and never exposes the key in the URL.
+     */
+    suspend fun synthesizeGeminiSpeech(
+        text: String,
+        voiceName: String = AiPrefs.DefaultGeminiVoice,
+        languageName: String = AiPrefs.DefaultResponseLanguage,
+    ): Result<ByteArray> = withContext(Dispatchers.IO) {
+        runCatching {
+            val clean = text.trim().take(1200)
+            if (clean.isBlank()) throw AiFailure(AiFailure.Kind.BadReply, "Nothing to speak.")
+            val key = context.geminiKey()
+            if (key.isBlank()) throw AiFailure(AiFailure.Kind.NoKey, "Connect Google Gemini for neural voice.")
+            if (!online()) throw AiFailure(AiFailure.Kind.Offline, "No internet connection right now.")
+            if (!budget.allow()) throw AiFailure(AiFailure.Kind.Budget, "Today's AI request budget is used up.")
+
+            val cachedModels = context.dataStore.data.first()[AiPrefs.GeminiModelsCacheKey].orEmpty()
+                .split(',').map { it.trim() }.filter { it.isNotBlank() }
+            val ttsModel = cachedModels.firstOrNull { it.equals("gemini-2.5-flash-preview-tts", ignoreCase = true) }
+                ?: cachedModels.firstOrNull { it.contains("tts", ignoreCase = true) }
+                ?: "gemini-2.5-flash-preview-tts"
+
+            val url = "${AiProviders.GEMINI_NATIVE_BASE_URL}/models/$ttsModel:generateContent".toHttpUrlOrNull()
+                ?: throw AiFailure(AiFailure.Kind.BadAddress, "Invalid Gemini TTS URL.")
+
+            val payload = JSONObject().apply {
+                put("contents", JSONArray().apply {
+                    put(JSONObject().apply {
+                        put("parts", JSONArray().apply {
+                            put(
+                                JSONObject().put(
+                                    "text",
+                                    "Read aloud naturally and expressively in $languageName (speak only the text, no intro):\n$clean",
+                                ),
+                            )
+                        })
+                    })
+                })
+                put("generationConfig", JSONObject().apply {
+                    put("responseModalities", JSONArray().put("AUDIO"))
+                    put("speechConfig", JSONObject().apply {
+                        put("voiceConfig", JSONObject().apply {
+                            put("prebuiltVoiceConfig", JSONObject().apply {
+                                put("voiceName", voiceName.ifBlank { AiPrefs.DefaultGeminiVoice })
+                            })
+                        })
+                    })
+                })
+            }
+
+            AiRateGate.pass()
+            budget.record()
+            val request = Request.Builder()
+                .url(url)
+                .header("x-goog-api-key", key)
+                .header("Content-Type", "application/json")
+                .header("Accept", "application/json")
+                .post(payload.toString().toRequestBody(jsonType))
+                .build()
+
+            client.newCall(request).execute().use { response ->
+                val body = response.body?.string().orEmpty()
+                if (!response.isSuccessful) throw failureFor(response.code, body, response.header("Retry-After"))
+                val parts = JSONObject(body).optJSONArray("candidates")
+                    ?.optJSONObject(0)
+                    ?.optJSONObject("content")
+                    ?.optJSONArray("parts")
+                if (parts != null) {
+                    for (i in 0 until parts.length()) {
+                        val part = parts.optJSONObject(i) ?: continue
+                        val inline = part.optJSONObject("inlineData") ?: part.optJSONObject("inline_data")
+                        val b64 = inline?.optString("data").orEmpty()
+                        if (b64.isNotBlank()) {
+                            return@runCatching Base64.decode(b64, Base64.DEFAULT)
+                        }
+                    }
+                }
+                throw AiFailure(AiFailure.Kind.BadReply, "Gemini TTS returned no audio.")
+            }
+        }
     }
 
     // ---------------------------------------------------------------- internals

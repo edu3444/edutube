@@ -54,6 +54,7 @@ import com.mochyy.mochymusic.LocalPlayerConnection
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.ai.AiConversation
 import com.mochyy.mochymusic.ai.AiFusionService
+import com.mochyy.mochymusic.ai.AiLibraryAnalyzer
 import com.mochyy.mochymusic.ai.AiMessage
 import com.mochyy.mochymusic.ai.AiPrefs
 import com.mochyy.mochymusic.ai.AiProviders
@@ -83,7 +84,7 @@ import java.util.Locale
 
 const val AiFusionRoute = "ai_fusion"
 
-private enum class AiMode { Ask, Search, Playlist, Dj, Recommend, SpokenTranslate }
+private enum class AiMode { Ask, Search, Playlist, Dj, Recommend, SpokenTranslate, Library }
 
 /**
  * EduTube AI Hub: conversational assistant, smart search, playlist generator (with local save),
@@ -107,9 +108,12 @@ fun AiFusionScreen(navController: NavController) {
     val scope = rememberCoroutineScope()
 
     val (spokenLang, onSpokenLang) = rememberPreference(AiPrefs.SpokenTargetLangKey, "Spanish")
+    val (responseLang) = rememberPreference(AiPrefs.ResponseLanguageKey, AiPrefs.DefaultResponseLanguage)
+    val (djHostVoice, onDjHostVoice) = rememberPreference(AiPrefs.DjHostVoiceKey, true)
     val (providerId) = rememberPreference(AiPrefs.ProviderKey, AiProviders.Groq.id)
     val activeProvider = remember(providerId) { AiProviders.of(providerId) }
     val engineBadge = if (activeProvider.isGemini) "GEMINI" else activeProvider.label.uppercase(Locale.getDefault())
+    val isSpeaking by speech.isSpeaking.collectAsState()
 
     var conversation by remember { mutableStateOf(history.newConversation()) }
     var turns by remember { mutableStateOf<List<AiTurn>>(emptyList()) }
@@ -128,6 +132,8 @@ fun AiFusionScreen(navController: NavController) {
     var languagePickerFor by remember { mutableStateOf<String?>(null) }
     var showHistoryDialog by remember { mutableStateOf(false) }
     var savedConversations by remember { mutableStateOf<List<AiConversation>>(emptyList()) }
+    var libraryStats by remember { mutableStateOf<AiLibraryAnalyzer.LibraryStats?>(null) }
+    var librarySummary by remember { mutableStateOf<String?>(null) }
 
     DisposableEffect(Unit) {
         onDispose { speech.stop() }
@@ -136,6 +142,13 @@ fun AiFusionScreen(navController: NavController) {
     LaunchedEffect(Unit) {
         needsSetup = runCatching { service.availability() }.getOrNull() !is AiFusionService.Availability.Ready
         djLevel = runCatching { context.aiConfig().djLevel }.getOrDefault(DjIntervention.BALANCED)
+    }
+
+    LaunchedEffect(mode) {
+        if (mode == AiMode.Library && libraryStats == null) {
+            val localTracks = runCatching { service.tracks() }.getOrDefault(emptyList())
+            libraryStats = AiLibraryAnalyzer.analyze(localTracks)
+        }
     }
 
     fun bpmOf(id: String): Float? = playerConnection?.cachedTrackAnalysis(id)?.bpm
@@ -204,8 +217,43 @@ fun AiFusionScreen(navController: NavController) {
                     ),
                 )
                 if (autoPlay && songs.isNotEmpty()) play(songs, pendingTitle)
+                if (djHostVoice && session.tracks.isNotEmpty()) {
+                    service.djHostScript(overrideMood, session.tracks).onSuccess { hostLine ->
+                        addTurn(AiTurn(role = "assistant", text = hostLine, action = "dj host"))
+                        speech.speak(hostLine, responseLang)
+                    }
+                }
                 status = null
             }.onFailure(::fail)
+            busy = false
+        }
+    }
+
+    fun analyzeLibrary() {
+        if (busy) return
+        busy = true
+        status = context.getString(R.string.ai_thinking)
+        scope.launch {
+            service.libraryInsights()
+                .onSuccess { (stats, summary) ->
+                    libraryStats = stats
+                    librarySummary = summary
+                    addTurn(AiTurn(role = "assistant", text = summary, action = "library"))
+                    status = null
+                }
+                .onFailure(::fail)
+            busy = false
+        }
+    }
+
+    fun loadSmartPlaylist(kind: String) {
+        if (busy) return
+        busy = true
+        scope.launch {
+            val (title, songs) = service.smartPlaylist(kind)
+            pending = songs
+            pendingTitle = title
+            status = if (songs.isEmpty()) context.getString(R.string.ai_library_empty_smart) else null
             busy = false
         }
     }
@@ -247,7 +295,7 @@ fun AiFusionScreen(navController: NavController) {
                 .map { if (it.role == "user") AiMessage.user(it.text) else AiMessage.assistant(it.text) }
             val nowPlaying = currentSong?.let { "${it.song.title} — ${it.artists.joinToString { artist -> artist.name }}" }
             when (forceMode) {
-                AiMode.Ask, AiMode.SpokenTranslate -> service.assistant(text, conversationHistory, nowPlaying)
+                AiMode.Ask, AiMode.SpokenTranslate, AiMode.Library -> service.assistant(text, conversationHistory, nowPlaying)
                     .onSuccess { answer ->
                         addTurn(AiTurn(role = "assistant", text = answer))
                         status = null
@@ -534,6 +582,11 @@ fun AiFusionScreen(navController: NavController) {
             }) {
                 Text(stringResource(R.string.ai_new_chat))
             }
+            if (isSpeaking) {
+                TextButton(onClick = { speech.stop() }) {
+                    Text(stringResource(R.string.ai_stop_voice))
+                }
+            }
             IconButton(onClick = { navController.navigate(AiFusionSettingsRoute) }) {
                 Icon(
                     painter = painterResource(R.drawable.settings),
@@ -577,6 +630,7 @@ fun AiFusionScreen(navController: NavController) {
             ModeChip(stringResource(R.string.ai_mode_dj), mode == AiMode.Dj) { mode = AiMode.Dj }
             ModeChip(stringResource(R.string.ai_mode_recommend), mode == AiMode.Recommend) { mode = AiMode.Recommend }
             ModeChip(stringResource(R.string.ai_mode_spoken), mode == AiMode.SpokenTranslate) { mode = AiMode.SpokenTranslate }
+            ModeChip(stringResource(R.string.ai_mode_library), mode == AiMode.Library) { mode = AiMode.Library }
         }
 
         if (mode == AiMode.Dj) {
@@ -601,9 +655,107 @@ fun AiFusionScreen(navController: NavController) {
                 TextButton(onClick = { minutes = (minutes - 15).coerceAtLeast(15) }) { Text("−") }
                 Text(stringResource(R.string.ai_minutes, minutes), style = MaterialTheme.typography.bodyMedium)
                 TextButton(onClick = { minutes = (minutes + 15).coerceAtMost(180) }) { Text("+") }
+                ModeChip(stringResource(R.string.ai_dj_host_short), djHostVoice) { onDjHostVoice(!djHostVoice) }
                 Spacer(Modifier.weight(1f))
                 Button(onClick = { startDj() }, enabled = !busy) {
                     Text(stringResource(R.string.ai_mode_dj))
+                }
+            }
+        }
+
+        if (mode == AiMode.Library) {
+            val stats = libraryStats
+            Surface(
+                shape = RoundedCornerShape(18.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 6.dp),
+            ) {
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.ai_library_stats_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    if (stats != null) {
+                        Text(
+                            text = stringResource(
+                                R.string.ai_library_stats_line,
+                                stats.totalSongs,
+                                stats.likedSongs,
+                                stats.listenedMinutes,
+                                stats.unplayedCount,
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                        if (stats.topArtists.isNotEmpty()) {
+                            Text(
+                                text = "${stringResource(R.string.ai_library_top_artists)}: ${stats.topArtists.take(4).joinToString(", ") { "${it.first} (${it.second})" }}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        if (stats.topGenres.isNotEmpty()) {
+                            Text(
+                                text = "${stringResource(R.string.ai_library_top_genres)}: ${stats.topGenres.take(4).joinToString(", ") { it.first }}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        if (stats.duplicates.isEmpty()) {
+                            Text(
+                                text = stringResource(R.string.ai_library_no_duplicates),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        } else {
+                            Text(
+                                text = stringResource(R.string.ai_library_duplicates_found, stats.duplicates.size),
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                            Text(
+                                text = stats.duplicates.take(4).joinToString(" · ") { "${it.displayTitle} (${it.tracks.size})" },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                    if (!librarySummary.isNullOrBlank()) {
+                        Text(
+                            text = librarySummary.orEmpty(),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                    Button(
+                        onClick = { analyzeLibrary() },
+                        enabled = !busy,
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(14.dp),
+                    ) {
+                        Text(stringResource(R.string.ai_library_analyze_button))
+                    }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        OutlinedButton(onClick = { loadSmartPlaylist("favorites") }, enabled = !busy) {
+                            Text(stringResource(R.string.ai_smart_favorites))
+                        }
+                        OutlinedButton(onClick = { loadSmartPlaylist("unplayed") }, enabled = !busy) {
+                            Text(stringResource(R.string.ai_smart_unplayed))
+                        }
+                        OutlinedButton(onClick = { loadSmartPlaylist("top") }, enabled = !busy) {
+                            Text(stringResource(R.string.ai_smart_top))
+                        }
+                    }
                 }
             }
         }
@@ -670,10 +822,13 @@ fun AiFusionScreen(navController: NavController) {
         }
 
         for (turn in turns.takeLast(20)) {
+            val langForTurn = if (turn.action?.startsWith("voice") == true) spokenLang else responseLang
             TurnBubble(
                 turn = turn,
                 defaultAction = "$engineBadge AI",
-                onSpeak = { speech.speak(turn.text, spokenLang) },
+                onSpeak = {
+                    if (isSpeaking) speech.stop() else speech.speak(turn.text, langForTurn)
+                },
             )
         }
 
@@ -759,7 +914,7 @@ fun AiFusionScreen(navController: NavController) {
             AiMode.Search -> stringResource(R.string.ai_input_hint_search)
             AiMode.Playlist, AiMode.Dj -> stringResource(R.string.ai_input_hint_playlist)
             AiMode.Recommend -> stringResource(R.string.ai_input_hint_recommend)
-            AiMode.SpokenTranslate -> stringResource(R.string.ai_input_hint_ask)
+            AiMode.SpokenTranslate, AiMode.Library -> stringResource(R.string.ai_input_hint_ask)
         }
         Row(
             modifier = Modifier
