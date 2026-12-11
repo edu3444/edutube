@@ -622,4 +622,5 @@
     <string name="edustem_title">EduStem Studio</string>
     <string name="edustem_no_track">Ninguna canción sonando</string>
     <string name="edustem_play_hint">Reproduce cualquier canción en EduTube para mezclar sus 6 pistas en vivo</string>
+    <string name="ai_mode_intelligence">Pro Ánimo</string>
 </resources>

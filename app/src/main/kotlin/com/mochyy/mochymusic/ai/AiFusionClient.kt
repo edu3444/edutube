@@ -346,10 +346,11 @@ class AiFusionClient @Inject constructor(
     ): Result<String> = withContext(Dispatchers.IO) {
         runCatching {
             val config = context.aiConfig()
-            val key = context.aiKey()
+            val rawKey = context.aiKey()
+            val key = if (config.provider.isLocal && rawKey.isBlank()) "ollama" else rawKey
             if (key.isBlank()) throw AiFailure(AiFailure.Kind.NoKey, "Activate Groq or Gemini AI in Settings → Artificial Intelligence first.")
             if (!config.consent || !config.enabled) throw AiFailure(AiFailure.Kind.NoConsent, "Activate Groq or Gemini AI in Settings → Artificial Intelligence first.")
-            if (!online()) throw AiFailure(AiFailure.Kind.Offline, "No internet connection right now.")
+            if (!config.provider.isLocal && !online()) throw AiFailure(AiFailure.Kind.Offline, "No internet connection right now.")
             val url = config.chatUrl.toHttpUrlOrNull()
                 ?: throw AiFailure(AiFailure.Kind.BadAddress, "The API address is not a valid URL.")
             if (!com.mochyy.mochymusic.api.TranslationProviders.allowsUrl(url)) {
@@ -519,10 +520,11 @@ class AiFusionClient @Inject constructor(
     ): Result<String> = withContext(Dispatchers.IO) {
         runCatching {
             val config = context.aiConfig()
-            val key = context.aiKey()
+            val rawKey = context.aiKey()
+            val key = if (config.provider.isLocal && rawKey.isBlank()) "ollama" else rawKey
             if (key.isBlank()) throw AiFailure(AiFailure.Kind.NoKey, "Activate Groq or Gemini AI in Settings → Artificial Intelligence first.")
             if (!config.consent || !config.enabled) throw AiFailure(AiFailure.Kind.NoConsent, "Activate Groq or Gemini AI in Settings → Artificial Intelligence first.")
-            if (!online()) throw AiFailure(AiFailure.Kind.Offline, "No internet connection right now.")
+            if (!config.provider.isLocal && !online()) throw AiFailure(AiFailure.Kind.Offline, "No internet connection right now.")
             if (!budget.allow()) throw AiFailure(AiFailure.Kind.Budget, "Today's AI request budget is used up.")
 
             if (config.provider.isGemini) {

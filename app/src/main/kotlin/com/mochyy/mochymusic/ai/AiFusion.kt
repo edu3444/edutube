@@ -38,6 +38,7 @@ data class AiProvider(
 ) {
     val isGroq: Boolean get() = id == "groq"
     val isGemini: Boolean get() = id == "gemini"
+    val isLocal: Boolean get() = id == "ollama"
 }
 
 object AiProviders {
@@ -63,12 +64,14 @@ object AiProviders {
     )
     val OpenAI = AiProvider("openai", "OpenAI", "https://api.openai.com/v1", "gpt-4o-mini", "whisper-1", "https://platform.openai.com/api-keys")
     val OpenRouter = AiProvider("openrouter", "OpenRouter", "https://openrouter.ai/api/v1", "openai/gpt-4o-mini", "whisper-1", "https://openrouter.ai/keys")
+    val DeepSeek = AiProvider("deepseek", "DeepSeek", "https://api.deepseek.com/v1", "deepseek-chat", "whisper-1", "https://platform.deepseek.com/api_keys")
+    val Ollama = AiProvider("ollama", "Ollama (Local)", "http://127.0.0.1:11434/v1", "llama3.2", "whisper-large-v3", "")
     val Mistral = AiProvider("mistral", "Mistral", "https://api.mistral.ai/v1", "mistral-small-latest", "whisper-large-v3", "https://console.mistral.ai/api-keys")
 
     /** a proxy the user runs themselves: the address is typed in settings and must be https */
     val Custom = AiProvider("custom", "Custom / proxy", "", "", "", "")
 
-    val all = listOf(Groq, Gemini, OpenAI, OpenRouter, Mistral, Custom)
+    val all = listOf(Groq, Gemini, OpenRouter, DeepSeek, Ollama, OpenAI, Mistral, Custom)
 
     fun of(id: String?): AiProvider = all.firstOrNull { it.id == id } ?: Groq
 
@@ -324,6 +327,9 @@ object AiPrefs {
     val DayKey = stringPreferencesKey("aiFusionDay")
     val RequestsKey = intPreferencesKey("aiFusionRequests")
     val BudgetKey = intPreferencesKey("aiFusionDailyBudget")
+    val MonthKey = stringPreferencesKey("aiFusionMonth")
+    val MonthlyRequestsKey = intPreferencesKey("aiFusionMonthlyRequests")
+    val MonthlyBudgetKey = intPreferencesKey("aiFusionMonthlyBudget")
 
     const val StateDisconnected = "disconnected"
     const val StateConnected = "connected"
@@ -331,6 +337,7 @@ object AiPrefs {
 
     const val DefaultTemperature = 0.6f
     const val DefaultBudget = 400
+    const val DefaultMonthlyBudget = 3000
     const val DefaultResponseLanguage = "Spanish"
     const val DefaultGeminiVoice = "Aoede"
     const val DefaultVoiceRate = 1.0f
@@ -735,10 +742,11 @@ data class AiSearchSpec(
     }
 }
 
-/** the daily request budget, so a runaway loop can't burn a free tier in one evening */
+/** the daily + monthly request budget, so a runaway loop can't burn a free tier or API balance */
 class AiBudget(private val context: Context) {
     private val mutex = Mutex()
     private val dayFormat = DateTimeFormatter.ISO_LOCAL_DATE
+    private val monthFormat = DateTimeFormatter.ofPattern("yyyy-MM", Locale.US)
 
     suspend fun used(): Pair<Int, Int> = mutex.withLock {
         val prefs = context.dataStore.data.first()
@@ -747,17 +755,33 @@ class AiBudget(private val context: Context) {
         used to (prefs[AiPrefs.BudgetKey] ?: AiPrefs.DefaultBudget)
     }
 
+    suspend fun usedMonthly(): Pair<Int, Int> = mutex.withLock {
+        val prefs = context.dataStore.data.first()
+        val month = LocalDate.now().format(monthFormat)
+        val used = if (prefs[AiPrefs.MonthKey] == month) prefs[AiPrefs.MonthlyRequestsKey] ?: 0 else 0
+        used to (prefs[AiPrefs.MonthlyBudgetKey] ?: AiPrefs.DefaultMonthlyBudget)
+    }
+
     suspend fun allow(cost: Int = 1): Boolean {
-        val (used, budget) = used()
-        return budget <= 0 || used + cost <= budget
+        val (usedDay, dayBudget) = used()
+        if (dayBudget > 0 && usedDay + cost > dayBudget) return false
+        val (usedMonth, monthBudget) = usedMonthly()
+        if (monthBudget > 0 && usedMonth + cost > monthBudget) return false
+        return true
     }
 
     suspend fun record(cost: Int = 1) = mutex.withLock {
-        val today = LocalDate.now().format(dayFormat)
+        val now = LocalDate.now()
+        val today = now.format(dayFormat)
+        val month = now.format(monthFormat)
         context.dataStore.edit { prefs ->
-            val used = if (prefs[AiPrefs.DayKey] == today) prefs[AiPrefs.RequestsKey] ?: 0 else 0
+            val usedDay = if (prefs[AiPrefs.DayKey] == today) prefs[AiPrefs.RequestsKey] ?: 0 else 0
             prefs[AiPrefs.DayKey] = today
-            prefs[AiPrefs.RequestsKey] = used + cost
+            prefs[AiPrefs.RequestsKey] = usedDay + cost
+
+            val usedMonth = if (prefs[AiPrefs.MonthKey] == month) prefs[AiPrefs.MonthlyRequestsKey] ?: 0 else 0
+            prefs[AiPrefs.MonthKey] = month
+            prefs[AiPrefs.MonthlyRequestsKey] = usedMonth + cost
         }
     }
 }
@@ -775,11 +799,13 @@ object AiRateGate {
     }
 }
 
-/** the words a voice command starts with, mapped to what the player should do */
+/** the words a voice/text command starts with, mapped to what the player, EduStem Studio or Memory should do */
 enum class AiVoiceAction {
     Play, Pause, Resume, Next, Previous, Shuffle, Like,
     Party, Gym, Focus, Relax, Drive,
     Karaoke, Translate, Recommend,
+    StemKaraoke, StemAcapella, StemSoloVocals, StemSoloDrums, StemSoloBass, StemSoloPiano, StemSoloGuitar, StemSoloOther, StemReset,
+    BlockArtist,
     Ask, Unknown,
 }
 
@@ -788,10 +814,46 @@ object AiVoiceCommands {
 
     /** strips the wake words and reads the first verb; the rest stays the query for a play command */
     fun parse(heard: String): Pair<AiVoiceAction, String> {
-        val words = heard.trim().lowercase(Locale.ROOT)
+        val normalized = heard.trim().lowercase(Locale.ROOT)
             .replace(Regex("[¿?¡!.,;:]"), " ")
-            .split(Regex("\\s+"))
-            .filter { it.isNotBlank() }
+            .replace(Regex("\\s+"), " ")
+            .trim()
+        if (normalized.isEmpty()) return AiVoiceAction.Unknown to ""
+
+        // Natural-language EduStem Studio & Memory Engine commands (work anywhere in the sentence)
+        if ((normalized.contains("no vuelvas a recomendar") || normalized.contains("bloquea este artista") ||
+                normalized.contains("bloquear artista") || normalized.contains("no recomiendes")) &&
+            (normalized.contains("artista") || normalized.contains("cantante") || normalized.contains("este"))
+        ) {
+            return AiVoiceAction.BlockArtist to ""
+        }
+        if (normalized.contains("a capela") || normalized.contains("acapella") || normalized.contains("solo voz") || normalized.contains("solo la voz")) {
+            return AiVoiceAction.StemAcapella to ""
+        }
+        if (normalized.contains("quita la voz") || normalized.contains("quitar la voz") ||
+            normalized.contains("elimina la voz") || normalized.contains("activa el modo karaoke") ||
+            normalized.contains("activar modo karaoke") || normalized.contains("activar karaoke") ||
+            normalized.contains("activa karaoke")
+        ) {
+            return AiVoiceAction.StemKaraoke to ""
+        }
+        if (normalized.contains("aisla") || normalized.contains("aísla") || normalized.contains("aislar") ||
+            normalized.contains("solo el") || normalized.contains("solo la") || normalized.contains("edustem")
+        ) {
+            when {
+                normalized.contains("piano") -> return AiVoiceAction.StemSoloPiano to ""
+                normalized.contains("guitarra") || normalized.contains("guitar") -> return AiVoiceAction.StemSoloGuitar to ""
+                normalized.contains("bateria") || normalized.contains("batería") || normalized.contains("drums") -> return AiVoiceAction.StemSoloDrums to ""
+                normalized.contains("bajo") || normalized.contains("bass") -> return AiVoiceAction.StemSoloBass to ""
+                normalized.contains("voz") || normalized.contains("vocal") -> return AiVoiceAction.StemSoloVocals to ""
+                normalized.contains("otros") || normalized.contains("instrumentos") -> return AiVoiceAction.StemSoloOther to ""
+            }
+        }
+        if (normalized.contains("restablece mezcla") || normalized.contains("restablecer mezcla") || normalized.contains("mezcla original")) {
+            return AiVoiceAction.StemReset to ""
+        }
+
+        val words = normalized.split(" ").filter { it.isNotBlank() }
         val spoken = words.dropWhile { it in ignore }
         if (spoken.isEmpty()) return AiVoiceAction.Unknown to ""
         val first = spoken.first()
@@ -807,7 +869,7 @@ object AiVoiceCommands {
                     tail.contains("focus") || tail.contains("concentracion") || tail.contains("concentración") || tail.contains("estudiar") -> AiVoiceAction.Focus to ""
                     tail.contains("relax") || tail.contains("relajar") || tail.contains("dormir") || tail.contains("descanso") -> AiVoiceAction.Relax to ""
                     tail.contains("drive") || tail.contains("conducir") || tail.contains("coche") || tail.contains("carretera") -> AiVoiceAction.Drive to ""
-                    tail.contains("karaoke") -> AiVoiceAction.Karaoke to ""
+                    tail.contains("karaoke") -> AiVoiceAction.StemKaraoke to ""
                     else -> AiVoiceAction.Play to tail
                 }
             }
@@ -822,7 +884,7 @@ object AiVoiceCommands {
             first in setOf("focus", "concentracion", "concentración", "estudiar", "trabajo") -> AiVoiceAction.Focus to ""
             first in setOf("relax", "relajar", "dormir", "descanso") -> AiVoiceAction.Relax to ""
             first in setOf("drive", "conducir", "carretera", "viaje") -> AiVoiceAction.Drive to ""
-            first in setOf("karaoke") -> AiVoiceAction.Karaoke to ""
+            first in setOf("karaoke") -> AiVoiceAction.StemKaraoke to ""
             first in setOf("translate", "traduce", "traducir") -> AiVoiceAction.Translate to rest()
             first in setOf("recommend", "recomienda", "recomiéndame", "sugiere") -> AiVoiceAction.Recommend to rest()
             heard.trim().endsWith("?") -> AiVoiceAction.Ask to heard.trim()

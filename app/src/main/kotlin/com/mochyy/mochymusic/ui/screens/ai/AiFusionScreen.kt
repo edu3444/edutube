@@ -52,6 +52,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.navigation.NavController
 import com.mochyy.mochymusic.LocalPlayerConnection
 import com.mochyy.mochymusic.R
+import com.mochyy.mochymusic.ai.AiBudget
 import com.mochyy.mochymusic.ai.AiConversation
 import com.mochyy.mochymusic.ai.AiFusionService
 import com.mochyy.mochymusic.ai.AiLibraryAnalyzer
@@ -59,14 +60,22 @@ import com.mochyy.mochymusic.ai.AiMessage
 import com.mochyy.mochymusic.ai.AiPrefs
 import com.mochyy.mochymusic.ai.AiProviders
 import com.mochyy.mochymusic.ai.AiSubtitles
+import com.mochyy.mochymusic.ai.AiTrack
 import com.mochyy.mochymusic.ai.AiTurn
 import com.mochyy.mochymusic.ai.AiVoiceAction
 import com.mochyy.mochymusic.ai.AiVoiceCommands
 import com.mochyy.mochymusic.ai.AiVoiceRecorder
 import com.mochyy.mochymusic.ai.DjIntervention
 import com.mochyy.mochymusic.ai.DjMood
+import com.mochyy.mochymusic.ai.EduMood
+import com.mochyy.mochymusic.ai.EduTrackAnalyzer
+import com.mochyy.mochymusic.ai.MusicDnaEngine
+import com.mochyy.mochymusic.ai.MusicDnaProfile
 import com.mochyy.mochymusic.ai.TranslatedLyricsResult
 import com.mochyy.mochymusic.ai.aiConfig
+import com.mochyy.mochymusic.stems.StemChannel
+import com.mochyy.mochymusic.stems.StemQuickMode
+import com.mochyy.mochymusic.ui.screens.stems.EduStemStudioRoute
 import com.mochyy.mochymusic.db.entities.Song
 import com.mochyy.mochymusic.extensions.toMediaItem
 import com.mochyy.mochymusic.lyrics.LyricsTranslationHelper
@@ -84,7 +93,7 @@ import java.util.Locale
 
 const val AiFusionRoute = "ai_fusion"
 
-private enum class AiMode { Ask, Search, Playlist, Dj, Recommend, SpokenTranslate, Library }
+private enum class AiMode { Intelligence, Ask, Search, Playlist, Dj, Recommend, SpokenTranslate, Library }
 
 /**
  * EduTube AI Hub: conversational assistant, smart search, playlist generator (with local save),
@@ -102,6 +111,10 @@ fun AiFusionScreen(navController: NavController) {
     val service = remember(entry) { entry.aiFusionService() }
     val history = remember(entry) { entry.aiHistoryStore() }
     val speech = remember(entry) { entry.aiSpeechEngine() }
+    val stemEngine = remember(entry) { entry.eduStemEngine() }
+    val memoryEngine = remember(entry) { entry.musicMemoryEngine() }
+    val budget = remember(app) { AiBudget(app) }
+    val blockedArtists by memoryEngine.blockedArtists.collectAsState()
     val playerConnection = LocalPlayerConnection.current
     val songFlow = playerConnection?.currentSong ?: remember { flowOf<Song?>(null) }
     val currentSong by songFlow.collectAsState(initial = null)
@@ -117,7 +130,11 @@ fun AiFusionScreen(navController: NavController) {
 
     var conversation by remember { mutableStateOf(history.newConversation()) }
     var turns by remember { mutableStateOf<List<AiTurn>>(emptyList()) }
-    var mode by remember { mutableStateOf(AiMode.Ask) }
+    var mode by remember { mutableStateOf(AiMode.Intelligence) }
+    var selectedEduMood by remember { mutableStateOf(EduMood.MELANCHOLIC) }
+    var dnaProfile by remember { mutableStateOf<MusicDnaProfile?>(null) }
+    var dailyUsage by remember { mutableStateOf(0 to AiPrefs.DefaultBudget) }
+    var monthlyUsage by remember { mutableStateOf(0 to AiPrefs.DefaultMonthlyBudget) }
     var input by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf<String?>(null) }
@@ -142,12 +159,21 @@ fun AiFusionScreen(navController: NavController) {
     LaunchedEffect(Unit) {
         needsSetup = runCatching { service.availability() }.getOrNull() !is AiFusionService.Availability.Ready
         djLevel = runCatching { context.aiConfig().djLevel }.getOrDefault(DjIntervention.BALANCED)
+        dailyUsage = runCatching { budget.used() }.getOrDefault(0 to AiPrefs.DefaultBudget)
+        monthlyUsage = runCatching { budget.usedMonthly() }.getOrDefault(0 to AiPrefs.DefaultMonthlyBudget)
+        val localTracks = runCatching { service.tracks() }.getOrDefault(emptyList())
+        dnaProfile = MusicDnaEngine.build(localTracks)
+        libraryStats = AiLibraryAnalyzer.analyze(localTracks)
     }
 
     LaunchedEffect(mode) {
         if (mode == AiMode.Library && libraryStats == null) {
             val localTracks = runCatching { service.tracks() }.getOrDefault(emptyList())
             libraryStats = AiLibraryAnalyzer.analyze(localTracks)
+        }
+        if (mode == AiMode.Intelligence) {
+            dailyUsage = runCatching { budget.used() }.getOrDefault(0 to AiPrefs.DefaultBudget)
+            monthlyUsage = runCatching { budget.usedMonthly() }.getOrDefault(0 to AiPrefs.DefaultMonthlyBudget)
         }
     }
 
@@ -195,7 +221,7 @@ fun AiFusionScreen(navController: NavController) {
         busy = true
         status = context.getString(R.string.ai_thinking)
         scope.launch {
-            val library = runCatching { service.library() }.getOrDefault(emptyList())
+            val library = memoryEngine.filterBlockedSongs(runCatching { service.library() }.getOrDefault(emptyList()))
             val byId = library.associateBy { it.song.id }
             service.dj(
                 mood = overrideMood,
@@ -268,7 +294,8 @@ fun AiFusionScreen(navController: NavController) {
                 hint = hint,
                 bpmOf = ::bpmOf,
                 keyOf = ::keyOf,
-            ).onSuccess { (note, songs) ->
+            ).onSuccess { (note, rawSongs) ->
+                val songs = memoryEngine.filterBlockedSongs(rawSongs)
                 pending = songs
                 pendingTitle = context.getString(R.string.ai_mode_recommend)
                 val body = buildString {
@@ -282,10 +309,115 @@ fun AiFusionScreen(navController: NavController) {
         }
     }
 
+    fun handleDirectSmartAction(action: AiVoiceAction): String? {
+        return when (action) {
+            AiVoiceAction.StemKaraoke -> {
+                stemEngine.applyQuickMode(StemQuickMode.KARAOKE)
+                "Modo Karaoke activado en EduStem Studio (voz atenuada en tiempo real)."
+            }
+            AiVoiceAction.StemAcapella -> {
+                stemEngine.applyQuickMode(StemQuickMode.ACAPELLA)
+                "Modo A capela activado en EduStem Studio (solo voz)."
+            }
+            AiVoiceAction.StemSoloVocals -> {
+                stemEngine.toggleSolo(StemChannel.VOCALS)
+                "Aislando voz en EduStem Studio."
+            }
+            AiVoiceAction.StemSoloDrums -> {
+                stemEngine.toggleSolo(StemChannel.DRUMS)
+                "Aislando batería en EduStem Studio."
+            }
+            AiVoiceAction.StemSoloBass -> {
+                stemEngine.toggleSolo(StemChannel.BASS)
+                "Aislando bajo en EduStem Studio."
+            }
+            AiVoiceAction.StemSoloPiano -> {
+                stemEngine.toggleSolo(StemChannel.PIANO)
+                "Aislando piano en EduStem Studio."
+            }
+            AiVoiceAction.StemSoloGuitar -> {
+                stemEngine.toggleSolo(StemChannel.GUITAR)
+                "Aislando guitarra en EduStem Studio."
+            }
+            AiVoiceAction.StemSoloOther -> {
+                stemEngine.toggleSolo(StemChannel.OTHER)
+                "Aislando otros instrumentos en EduStem Studio."
+            }
+            AiVoiceAction.StemReset -> {
+                stemEngine.resetMix()
+                "Mezcla restablecida a Original en EduStem Studio."
+            }
+            AiVoiceAction.BlockArtist -> {
+                val artist = currentSong?.artists?.firstOrNull()?.name
+                if (artist.isNullOrBlank()) {
+                    "No hay ninguna canción sonando para bloquear su artista."
+                } else {
+                    memoryEngine.blockArtist(artist)
+                    playerConnection?.seekToNext()
+                    "Listo: $artist añadido a tu memoria de artistas bloqueados. No volveré a recomendarlo."
+                }
+            }
+            else -> null
+        }
+    }
+
+    fun generateMoodPlaylist(targetMood: EduMood) {
+        if (busy) return
+        selectedEduMood = targetMood
+        memoryEngine.recordMoodChoice(targetMood)
+        busy = true
+        status = context.getString(R.string.ai_thinking)
+        scope.launch {
+            val library = memoryEngine.filterBlockedSongs(runCatching { service.library() }.getOrDefault(emptyList()))
+            val byId = library.associateBy { it.song.id }
+            val tracks = library.map { song ->
+                AiTrack(
+                    id = song.song.id,
+                    title = song.song.title,
+                    artist = song.artists.joinToString { it.name },
+                    genre = song.song.genre,
+                    year = song.song.year,
+                    durationMs = song.song.duration.toLong().coerceAtLeast(0L) * 1000L,
+                    bpm = bpmOf(song.song.id),
+                    key = keyOf(song.song.id),
+                    energy = 0.5f,
+                    liked = song.song.liked,
+                    playedMs = song.song.totalPlayTime,
+                    addedMs = 0L,
+                )
+            }
+            val ranked = EduTrackAnalyzer.buildMoodPlaylist(tracks, targetMood, blockedArtists, limit = 25)
+            val songs = ranked.mapNotNull { byId[it.id] }
+            pending = songs
+            pendingTitle = "${targetMood.emoji} ${targetMood.labelEs} · EduMusic Pro"
+            if (songs.isNotEmpty()) {
+                play(songs, pendingTitle)
+                addTurn(
+                    AiTurn(
+                        role = "assistant",
+                        text = "Playlist inteligente generada para estado ${targetMood.emoji} ${targetMood.labelEs} (${songs.size} canciones).\n\n${songLines(songs.take(8))}",
+                        action = "mood",
+                    ),
+                )
+                status = null
+            } else {
+                status = "No hay canciones disponibles en tu biblioteca para este estado de ánimo."
+            }
+            busy = false
+        }
+    }
+
     fun ask(text: String, forceMode: AiMode = mode) {
         if (text.isBlank() || busy) return
         addTurn(AiTurn(role = "user", text = text))
         input = ""
+        val (parsedAction, _) = AiVoiceCommands.parse(text)
+        val directMsg = handleDirectSmartAction(parsedAction)
+        if (directMsg != null) {
+            addTurn(AiTurn(role = "assistant", text = directMsg, action = "edustem"))
+            status = null
+            return
+        }
         busy = true
         status = context.getString(R.string.ai_thinking)
         scope.launch {
@@ -295,7 +427,7 @@ fun AiFusionScreen(navController: NavController) {
                 .map { if (it.role == "user") AiMessage.user(it.text) else AiMessage.assistant(it.text) }
             val nowPlaying = currentSong?.let { "${it.song.title} — ${it.artists.joinToString { artist -> artist.name }}" }
             when (forceMode) {
-                AiMode.Ask, AiMode.SpokenTranslate, AiMode.Library -> service.assistant(text, conversationHistory, nowPlaying)
+                AiMode.Intelligence, AiMode.Ask, AiMode.SpokenTranslate, AiMode.Library -> service.assistant(text, conversationHistory, nowPlaying)
                     .onSuccess { answer ->
                         addTurn(AiTurn(role = "assistant", text = answer))
                         status = null
@@ -511,6 +643,22 @@ fun AiFusionScreen(navController: NavController) {
                         addTurn(AiTurn(role = "user", text = heard))
                         tools("karaoke")
                     }
+                    AiVoiceAction.StemKaraoke,
+                    AiVoiceAction.StemAcapella,
+                    AiVoiceAction.StemSoloVocals,
+                    AiVoiceAction.StemSoloDrums,
+                    AiVoiceAction.StemSoloBass,
+                    AiVoiceAction.StemSoloPiano,
+                    AiVoiceAction.StemSoloGuitar,
+                    AiVoiceAction.StemSoloOther,
+                    AiVoiceAction.StemReset,
+                    AiVoiceAction.BlockArtist -> {
+                        addTurn(AiTurn(role = "user", text = heard))
+                        val msg = handleDirectSmartAction(action).orEmpty()
+                        addTurn(AiTurn(role = "assistant", text = msg, action = "edustem"))
+                        speech.speak(msg, responseLang)
+                        status = null
+                    }
                     AiVoiceAction.Translate -> {
                         addTurn(AiTurn(role = "user", text = heard))
                         tools("translate", query.ifBlank { spokenLang })
@@ -624,6 +772,7 @@ fun AiFusionScreen(navController: NavController) {
                 .padding(horizontal = 20.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            ModeChip(stringResource(R.string.ai_mode_intelligence), mode == AiMode.Intelligence) { mode = AiMode.Intelligence }
             ModeChip(stringResource(R.string.ai_mode_ask), mode == AiMode.Ask) { mode = AiMode.Ask }
             ModeChip(stringResource(R.string.ai_mode_search), mode == AiMode.Search) { mode = AiMode.Search }
             ModeChip(stringResource(R.string.ai_mode_playlist), mode == AiMode.Playlist) { mode = AiMode.Playlist }
@@ -631,6 +780,52 @@ fun AiFusionScreen(navController: NavController) {
             ModeChip(stringResource(R.string.ai_mode_recommend), mode == AiMode.Recommend) { mode = AiMode.Recommend }
             ModeChip(stringResource(R.string.ai_mode_spoken), mode == AiMode.SpokenTranslate) { mode = AiMode.SpokenTranslate }
             ModeChip(stringResource(R.string.ai_mode_library), mode == AiMode.Library) { mode = AiMode.Library }
+        }
+
+        if (mode == AiMode.Intelligence) {
+            val currentTrackProfile = remember(currentSong) {
+                currentSong?.let { s ->
+                    EduTrackAnalyzer.analyze(
+                        AiTrack(
+                            id = s.song.id,
+                            title = s.song.title,
+                            artist = s.artists.joinToString { it.name },
+                            genre = s.song.genre,
+                            year = s.song.year,
+                            durationMs = s.song.duration.toLong().coerceAtLeast(0L) * 1000L,
+                            bpm = bpmOf(s.song.id),
+                            key = keyOf(s.song.id),
+                            energy = 0.5f,
+                            liked = s.song.liked,
+                            playedMs = s.song.totalPlayTime,
+                            addedMs = 0L,
+                        ),
+                    )
+                }
+            }
+            EduMusicIntelligenceProPanel(
+                selectedMood = selectedEduMood,
+                onSelectMood = { selectedEduMood = it },
+                onGenerateMoodPlaylist = { generateMoodPlaylist(it) },
+                trackProfile = currentTrackProfile,
+                dna = dnaProfile,
+                blockedArtists = blockedArtists,
+                onBlockCurrentArtist = {
+                    handleDirectSmartAction(AiVoiceAction.BlockArtist)?.let { msg ->
+                        addTurn(AiTurn(role = "assistant", text = msg, action = "memory"))
+                    }
+                },
+                onUnblockArtist = { memoryEngine.unblockArtist(it) },
+                onActivateKaraoke = {
+                    handleDirectSmartAction(AiVoiceAction.StemKaraoke)?.let { msg ->
+                        addTurn(AiTurn(role = "assistant", text = msg, action = "edustem"))
+                    }
+                },
+                onOpenEduStemStudio = { navController.navigate(EduStemStudioRoute) },
+                dailyUsage = dailyUsage,
+                monthlyUsage = monthlyUsage,
+                busy = busy,
+            )
         }
 
         if (mode == AiMode.Dj) {
@@ -910,7 +1105,7 @@ fun AiFusionScreen(navController: NavController) {
         }
 
         val hint = when (mode) {
-            AiMode.Ask -> stringResource(R.string.ai_input_hint_ask)
+            AiMode.Intelligence, AiMode.Ask -> stringResource(R.string.ai_input_hint_ask)
             AiMode.Search -> stringResource(R.string.ai_input_hint_search)
             AiMode.Playlist, AiMode.Dj -> stringResource(R.string.ai_input_hint_playlist)
             AiMode.Recommend -> stringResource(R.string.ai_input_hint_recommend)

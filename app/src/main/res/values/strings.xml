@@ -682,4 +682,5 @@
     <string name="edustem_title">EduStem Studio</string>
     <string name="edustem_no_track">No track playing</string>
     <string name="edustem_play_hint">Play any song in EduTube to mix its 6 stems live</string>
+    <string name="ai_mode_intelligence">Pro Moods</string>
 </resources>
