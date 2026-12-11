@@ -339,6 +339,13 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                         )
 
                         CategoryBubble(
+                            title = stringResource(R.string.torrent_settings_category),
+                            iconRes = R.drawable.download,
+                            selected = selected == com.mochyy.mochymusic.ui.screens.torrent.TorrentRoute,
+                            onClick = { open(com.mochyy.mochymusic.ui.screens.torrent.TorrentRoute) }
+                        )
+
+                        CategoryBubble(
                             title = stringResource(R.string.settings_audio_lab_category),
                             iconRes = R.drawable.equalizer,
                             selected = selected == "audio_lab",

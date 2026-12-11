@@ -608,4 +608,15 @@
     <string name="ai_api_key_set">Guardada</string>
     <string name="ai_api_key_unset">Sin configurar</string>
     <string name="ai_key_hint">Pega tu clave</string>
+    <string name="torrent_settings_category">Torrents y Vídeo</string>
+    <string name="torrent_title">Torrents y Vídeo</string>
+    <string name="torrent_engine_online">Motor BitTorrent activo</string>
+    <string name="torrent_engine_starting">Iniciando motor BitTorrent…</string>
+    <string name="torrent_add_title">Añadir enlace magnet o archivo .torrent</string>
+    <string name="torrent_add_magnet">Añadir magnet</string>
+    <string name="torrent_empty_title">Sin torrents activos</string>
+    <string name="torrent_empty_desc">Pega un enlace magnet:? o elige un archivo .torrent para descargar en modo secuencial y reproducir música o vídeo directamente en EduTube.</string>
+    <string name="torrent_delete_title">¿Eliminar torrent?</string>
+    <string name="torrent_delete_with_files">Borrar archivos</string>
+    <string name="torrent_delete_keep_files">Conservar archivos</string>
 </resources>

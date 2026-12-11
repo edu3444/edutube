@@ -112,6 +112,7 @@ private val RouteOwners: List<Pair<String, String>> = listOf(
     "equalizer" to "settings",
     "ai_fusion" to "settings",
     "ai_fusion_settings" to "settings",
+    "torrents" to "settings",
 )
 
 private fun owningTabRoute(currentRoute: String?, navigationItems: List<Screens>): String? {

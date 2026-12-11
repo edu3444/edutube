@@ -43,6 +43,7 @@ val SettingsPaneRoutes = setOf(
     SettingsListRoute,
     com.mochyy.mochymusic.ui.screens.ai.AiFusionRoute,
     AiFusionSettingsRoute,
+    com.mochyy.mochymusic.ui.screens.torrent.TorrentRoute,
     "audio_lab",
     "equalizer",
     "audio_fx",

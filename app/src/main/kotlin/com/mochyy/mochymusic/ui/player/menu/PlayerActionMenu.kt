@@ -578,6 +578,15 @@ fun PlayerActionMenu(
                             onOpenRoute(com.mochyy.mochymusic.ui.screens.ai.AiFusionRoute)
                         },
                     )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    MenuRow(
+                        icon = R.drawable.download,
+                        title = stringResource(R.string.torrent_settings_category),
+                        onClick = {
+                            onDismiss()
+                            onOpenRoute(com.mochyy.mochymusic.ui.screens.torrent.TorrentRoute)
+                        },
+                    )
                 }
 
                 Spacer(modifier = Modifier.height(SectionGap))

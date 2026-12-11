@@ -34,6 +34,7 @@ internal data class SettingsCategoryDef(
 
 internal val SettingsCategoriesCatalog: List<SettingsCategoryDef> = listOf(
     SettingsCategoryDef("ai_fusion", AiFusionSettingsRoute, R.string.ai_settings_category, R.drawable.sparks),
+    SettingsCategoryDef("torrents", com.mochyy.mochymusic.ui.screens.torrent.TorrentRoute, R.string.torrent_settings_category, R.drawable.download),
     SettingsCategoryDef("audio_lab", "audio_lab", R.string.settings_audio_lab_category, R.drawable.equalizer),
     SettingsCategoryDef("playback", PlaybackSettingsRoute, R.string.settings_playback_category, R.drawable.play),
     SettingsCategoryDef("now_playing", NowPlayingSettingsRoute, R.string.settings_now_playing, R.drawable.lyrics),
@@ -51,6 +52,7 @@ internal fun findSettingsCategory(raw: String): SettingsCategoryDef? {
     val clean = raw.trim().lowercase().replace('-', '_')
     val mapped = when (clean) {
         "ai", "ia", "groq", "gemini", "google_gemini", "ai_fusion", "edutube_ai", "assistant", "inteligencia_artificial" -> "ai_fusion"
+        "torrent", "torrents", "magnet", "bittorrent", "video", "p2p" -> "torrents"
         "audio", "audiolab", "audio_lab" -> "audio_lab"
         "playback", "playback_settings" -> "playback"
         "now_playing", "nowplaying", "now_playing_settings", "lyrics" -> "now_playing"

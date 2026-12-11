@@ -292,6 +292,9 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var phoneLink: dagger.Lazy<com.mochyy.mochymusic.link.phone.PhoneLinkHost>
 
+    @Inject
+    lateinit var torrentEngine: dagger.Lazy<com.mochyy.mochymusic.torrent.TorrentEngine>
+
     private lateinit var navController: NavHostController
     private var pendingIntent: Intent? = null
 
@@ -1644,6 +1647,11 @@ class MainActivity : ComponentActivity() {
         val uri = intent.data ?: intent.extras?.getString(Intent.EXTRA_TEXT)?.toUri() ?: return
         intent.data = null
         intent.removeExtra(Intent.EXTRA_TEXT)
+        if (uri.scheme.equals("magnet", ignoreCase = true)) {
+            torrentEngine.get().submitExternalMagnet(uri.toString())
+            navController.navigate(com.mochyy.mochymusic.ui.screens.torrent.TorrentRoute)
+            return
+        }
         val coroutineScope = lifecycle.coroutineScope
 
         fun safeRouteId(raw: String?): String? =

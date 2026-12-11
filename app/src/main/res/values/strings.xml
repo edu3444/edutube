@@ -668,4 +668,15 @@
     <string name="ai_api_key_set">Saved</string>
     <string name="ai_api_key_unset">Not set</string>
     <string name="ai_key_hint">Paste your key</string>
+    <string name="torrent_settings_category">Torrents &amp; Video</string>
+    <string name="torrent_title">Torrents &amp; Video</string>
+    <string name="torrent_engine_online">BitTorrent engine active</string>
+    <string name="torrent_engine_starting">Starting BitTorrent engine…</string>
+    <string name="torrent_add_title">Add magnet link or .torrent file</string>
+    <string name="torrent_add_magnet">Add magnet</string>
+    <string name="torrent_empty_title">No active torrents</string>
+    <string name="torrent_empty_desc">Paste a magnet:? link or pick a .torrent file to stream and play music or video directly inside EduTube.</string>
+    <string name="torrent_delete_title">Remove torrent?</string>
+    <string name="torrent_delete_with_files">Delete files</string>
+    <string name="torrent_delete_keep_files">Keep files</string>
 </resources>
