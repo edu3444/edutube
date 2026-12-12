@@ -184,6 +184,22 @@ fun ArcReactorPlayerScreen(
         }
     }
 
+    // Automatically open Iron Man's mask when music plays, and close it when paused!
+    LaunchedEffect(isPlaying) {
+        isHelmetOpen = isPlaying
+        if (isPlaying) {
+            openProgress.animateTo(
+                targetValue = 1f,
+                animationSpec = spring(dampingRatio = 0.68f, stiffness = Spring.StiffnessLow),
+            )
+        } else {
+            openProgress.animateTo(
+                targetValue = 0f,
+                animationSpec = spring(dampingRatio = 0.78f, stiffness = Spring.StiffnessMediumLow),
+            )
+        }
+    }
+
     // Trigger nanobot sweep whenever the track changes
     val currentTrackId = mediaMetadata?.id
     LaunchedEffect(currentTrackId) {
@@ -390,30 +406,35 @@ fun ArcReactorPlayerScreen(
                     )
                 }
 
-                // Layer 2: Holographic interior album art projection (visible as faceplate opens!)
-                if (openProgress.value > 0.12f) {
-                    val holoAlpha = ((openProgress.value - 0.12f) / 0.88f).coerceIn(0f, 1f)
+                // Layer 2: Holographic interior album/video cover playing RIGHT INSIDE Iron Man's open face!
+                if (openProgress.value > 0.08f) {
+                    val holoAlpha = ((openProgress.value - 0.08f) / 0.92f).coerceIn(0f, 1f)
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier
                             .alpha(holoAlpha)
-                            .padding(top = 18.dp),
+                            .graphicsLayer {
+                                val s = 0.72f + 0.28f * openProgress.value
+                                scaleX = s
+                                scaleY = s
+                            }
+                            .padding(top = 12.dp),
                     ) {
                         Box(
                             contentAlignment = Alignment.Center,
                             modifier = Modifier
-                                .size(96.dp)
-                                .clip(CircleShape)
-                                .background(armor.reactorCore.copy(alpha = 0.14f)),
+                                .size(168.dp)
+                                .clip(RoundedCornerShape(28.dp))
+                                .background(armor.reactorCore.copy(alpha = 0.18f)),
                         ) {
                             AsyncImage(
                                 model = mediaMetadata?.thumbnailUrl,
                                 contentDescription = null,
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier
-                                    .size(84.dp)
-                                    .clip(CircleShape)
-                                    .alpha(0.9f),
+                                    .size(158.dp)
+                                    .clip(RoundedCornerShape(24.dp))
+                                    .alpha(0.95f),
                             )
                         }
                     }
@@ -425,10 +446,10 @@ fun ArcReactorPlayerScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .graphicsLayer {
-                            translationY = -liftFraction * 128f * density
-                            rotationX = liftFraction * 58f
-                            scaleX = 1f - liftFraction * 0.10f
-                            scaleY = 1f - liftFraction * 0.14f
+                            translationY = -liftFraction * 165f * density
+                            rotationX = liftFraction * 64f
+                            scaleX = 1f - liftFraction * 0.16f
+                            scaleY = 1f - liftFraction * 0.20f
                             cameraDistance = 12f * density
                         },
                 ) {
