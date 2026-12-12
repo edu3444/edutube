@@ -596,6 +596,15 @@ fun PlayerActionMenu(
                             onOpenRoute(com.mochyy.mochymusic.ui.screens.stems.EduStemStudioRoute)
                         },
                     )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    MenuRow(
+                        icon = R.drawable.sparks,
+                        title = stringResource(R.string.arc_reactor_title),
+                        onClick = {
+                            onDismiss()
+                            onOpenRoute(com.mochyy.mochymusic.ui.screens.arcreactor.ArcReactorPlayerRoute)
+                        },
+                    )
                 }
 
                 Spacer(modifier = Modifier.height(SectionGap))

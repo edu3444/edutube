@@ -104,7 +104,8 @@ class EduStemEngine @Inject constructor(
     @Volatile var gainOther: Float = 1f
         private set
 
-    // Real-time lock-free stem energy meters (0f..1f) written by audio thread, read by UI waveforms
+    // Real-time lock-free stem energy meters (0f..1f) written by audio thread, read by UI waveforms & ARC Reactor
+    @Volatile var liveMetersEnabled: Boolean = false
     @Volatile var meterVocals: Float = 0f
     @Volatile var meterDrums: Float = 0f
     @Volatile var meterBass: Float = 0f

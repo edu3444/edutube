@@ -88,6 +88,31 @@ class EduStemAudioProcessor(
         inputBuffer.position(inputBuffer.limit())
 
         if (!active) {
+            if (engine.liveMetersEnabled) {
+                // Lightweight zero-alteration meter pass for ARC Reactor / live visualizers
+                val frames = sampleCount / 2
+                val inv32768 = 1f / 32768f
+                var pBass = 0f
+                var pMid = 0f
+                var pHigh = 0f
+                var step = 0
+                while (step < frames) {
+                    val l = inShorts[step * 2] * inv32768
+                    val r = inShorts[step * 2 + 1] * inv32768
+                    val mid = (l + r) * 0.5f
+                    val b = abs(midLow.process(mid))
+                    val v = abs(midVocalBp.process(mid))
+                    val h = abs(midHigh.process(mid))
+                    if (b > pBass) pBass = b
+                    if (v > pMid) pMid = v
+                    if (h > pHigh) pHigh = h
+                    step += 2
+                }
+                engine.meterBass = engine.meterBass * 0.5f + (pBass * 2.1f).coerceIn(0f, 1f) * 0.5f
+                engine.meterVocals = engine.meterVocals * 0.5f + (pMid * 2.0f).coerceIn(0f, 1f) * 0.5f
+                engine.meterDrums = engine.meterDrums * 0.5f + ((pBass * 0.65f + pHigh * 0.65f) * 2.1f).coerceIn(0f, 1f) * 0.5f
+                engine.meterOther = engine.meterOther * 0.5f + (pHigh * 2.3f).coerceIn(0f, 1f) * 0.5f
+            }
             outByteBuffer.asShortBuffer().put(inShorts, 0, sampleCount)
             outByteBuffer.limit(remaining)
             outputBuffer = outByteBuffer

@@ -353,6 +353,13 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                         )
 
                         CategoryBubble(
+                            title = stringResource(R.string.arc_reactor_title),
+                            iconRes = R.drawable.sparks,
+                            selected = selected == com.mochyy.mochymusic.ui.screens.arcreactor.ArcReactorPlayerRoute,
+                            onClick = { open(com.mochyy.mochymusic.ui.screens.arcreactor.ArcReactorPlayerRoute) }
+                        )
+
+                        CategoryBubble(
                             title = stringResource(R.string.settings_audio_lab_category),
                             iconRes = R.drawable.equalizer,
                             selected = selected == "audio_lab",
