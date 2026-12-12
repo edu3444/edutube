@@ -570,6 +570,10 @@ fun NavGraphBuilder.navigationBuilder(
         com.mochyy.mochymusic.ui.screens.arcreactor.ArcReactorPlayerScreen(navController = navController)
     }
 
+    composable(com.mochyy.mochymusic.ui.screens.darkknight.DarkKnightPlayerRoute) {
+        com.mochyy.mochymusic.ui.screens.darkknight.DarkKnightPlayerScreen(navController = navController)
+    }
+
     composable("audio_fx") {
         com.mochyy.mochymusic.ui.screens.audiolab.AudioFxScreen(navController = navController)
     }

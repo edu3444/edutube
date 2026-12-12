@@ -360,6 +360,13 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                         )
 
                         CategoryBubble(
+                            title = stringResource(R.string.dark_knight_title),
+                            iconRes = R.drawable.security,
+                            selected = selected == com.mochyy.mochymusic.ui.screens.darkknight.DarkKnightPlayerRoute,
+                            onClick = { open(com.mochyy.mochymusic.ui.screens.darkknight.DarkKnightPlayerRoute) }
+                        )
+
+                        CategoryBubble(
                             title = stringResource(R.string.settings_audio_lab_category),
                             iconRes = R.drawable.equalizer,
                             selected = selected == "audio_lab",

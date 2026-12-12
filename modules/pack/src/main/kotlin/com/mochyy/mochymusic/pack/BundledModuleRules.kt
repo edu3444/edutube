@@ -26,7 +26,7 @@ object BundledModuleRules {
     private const val MaxUnpackedBytes = 4L * MochyPackConstants.MAX_BUNDLED_ZIP_BYTES
 
     // anything that could become running code, or hide another archive we'd never look inside
-    private val BlockedExtensions = setOf("apk", "aab", "aar", "dex", "jar", "so", "odex", "vdex", "oat", "art", "class", "zip", "mochypck")
+    private val BlockedExtensions = setOf("apk", "aab", "aar", "dex", "jar", "so", "odex", "vdex", "oat", "art", "class", "zip", "mochypck", "edutubepck")
     private val BlockedMagic = listOf(
         byteArrayOf('d'.code.toByte(), 'e'.code.toByte(), 'x'.code.toByte(), '\n'.code.toByte()),
         byteArrayOf(0x7F, 'E'.code.toByte(), 'L'.code.toByte(), 'F'.code.toByte()),

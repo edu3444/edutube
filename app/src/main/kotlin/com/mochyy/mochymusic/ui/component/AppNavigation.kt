@@ -115,6 +115,7 @@ private val RouteOwners: List<Pair<String, String>> = listOf(
     "torrents" to "settings",
     "edustem_studio" to "settings",
     "arc_reactor_player" to "settings",
+    "dark_knight_player" to "settings",
 )
 
 private fun owningTabRoute(currentRoute: String?, navigationItems: List<Screens>): String? {

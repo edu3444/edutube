@@ -37,6 +37,7 @@ internal val SettingsCategoriesCatalog: List<SettingsCategoryDef> = listOf(
     SettingsCategoryDef("torrents", com.mochyy.mochymusic.ui.screens.torrent.TorrentRoute, R.string.torrent_settings_category, R.drawable.download),
     SettingsCategoryDef("edustem_studio", com.mochyy.mochymusic.ui.screens.stems.EduStemStudioRoute, R.string.edustem_title, R.drawable.equalizer),
     SettingsCategoryDef("arc_reactor", com.mochyy.mochymusic.ui.screens.arcreactor.ArcReactorPlayerRoute, R.string.arc_reactor_title, R.drawable.sparks),
+    SettingsCategoryDef("dark_knight", com.mochyy.mochymusic.ui.screens.darkknight.DarkKnightPlayerRoute, R.string.dark_knight_title, R.drawable.security),
     SettingsCategoryDef("audio_lab", "audio_lab", R.string.settings_audio_lab_category, R.drawable.equalizer),
     SettingsCategoryDef("playback", PlaybackSettingsRoute, R.string.settings_playback_category, R.drawable.play),
     SettingsCategoryDef("now_playing", NowPlayingSettingsRoute, R.string.settings_now_playing, R.drawable.lyrics),
@@ -57,6 +58,7 @@ internal fun findSettingsCategory(raw: String): SettingsCategoryDef? {
         "torrent", "torrents", "magnet", "bittorrent", "video", "p2p" -> "torrents"
         "stem", "stems", "edustem", "karaoke", "acapella", "demucs", "multipista", "multitrack", "pitch", "loop" -> "edustem_studio"
         "arc", "reactor", "ironman", "iron_man", "casco", "helmet", "jarvis", "mark85", "holographic" -> "arc_reactor"
+        "batman", "dark_knight", "darkknight", "arkham", "batcueva", "batcave", "murcielago" -> "dark_knight"
         "audio", "audiolab", "audio_lab" -> "audio_lab"
         "playback", "playback_settings" -> "playback"
         "now_playing", "nowplaying", "now_playing_settings", "lyrics" -> "now_playing"

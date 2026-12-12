@@ -95,6 +95,7 @@ internal object GitHubReleases {
             val name = asset.optString("name")
             val url = asset.optString("browser_download_url")
             val fits = (name.endsWith(".mochypck", ignoreCase = true) ||
+                name.endsWith(".edutubepck", ignoreCase = true) ||
                 (name.contains(Marker, ignoreCase = true) && name.endsWith(".zip", ignoreCase = true))) &&
                 url.startsWith("https://") && ModuleUrlGuard.isSafeRemoteUrl(url)
             // the id and upload time change when an author swaps the file for a fixed one without a new tag

@@ -13,6 +13,7 @@ object MochyPackConstants {
     const val INDEX_FORMAT_VERSION: Int = 2
     const val OLDEST_INDEX_FORMAT_VERSION: Int = 1
     const val EXTENSION: String = ".mochypck"
+    const val EDUTUBE_EXTENSION: String = ".EduTubepck"
 
     // header flags
     const val FLAG_SIGNED: Int = 1 shl 0

@@ -605,6 +605,15 @@ fun PlayerActionMenu(
                             onOpenRoute(com.mochyy.mochymusic.ui.screens.arcreactor.ArcReactorPlayerRoute)
                         },
                     )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    MenuRow(
+                        icon = R.drawable.security,
+                        title = stringResource(R.string.dark_knight_title),
+                        onClick = {
+                            onDismiss()
+                            onOpenRoute(com.mochyy.mochymusic.ui.screens.darkknight.DarkKnightPlayerRoute)
+                        },
+                    )
                 }
 
                 Spacer(modifier = Modifier.height(SectionGap))
